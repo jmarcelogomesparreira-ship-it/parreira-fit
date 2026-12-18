@@ -5,6 +5,7 @@
    Fotos ficam na pasta /midia do repositório.
    ===================================================================== */
 window.MIDIA = {
+  'cadeira-extensora': { ilustracao_f: 'midia/cadeira-extensora-f.jpg' },
   'leg-press-45': { ilustracao_f: 'midia/leg-press-45-f.jpg' },
   'elevacao-pelvica-hip-thrust': { ilustracao_f: 'midia/elevacao-pelvica-hip-thrust-f.jpg' },
   // 'leg-press-45': { foto: 'midia/leg-press-45.jpg', video: 'https://youtube.com/shorts/XXXXXXXXXXX' },

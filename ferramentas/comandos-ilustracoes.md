@@ -51,7 +51,7 @@ Formato quadrado (1:1), alta resolução.
 
 ## 2. Cadeira extensora
 
-**Feminina** · salvar como `cadeira-extensora-f`
+**Feminina** · salvar como `cadeira-extensora-f` ✅ já feita
 
 ```
 Crie uma ilustração anatômica de academia, no estilo de atlas de musculação
