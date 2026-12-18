@@ -7,7 +7,7 @@ Já feita: `elevacao-pelvica-hip-thrust-f` ✅
 
 ## 1. Leg press 45°
 
-**Feminina** · salvar como `leg-press-45-f`
+**Feminina** · salvar como `leg-press-45-f` ✅ já feita
 
 ```
 Crie uma ilustração anatômica de academia, no estilo de atlas de musculação
