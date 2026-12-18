@@ -8,17 +8,23 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 |---|---|---|
 | ![Início](prints/inicio.png) | ![Progresso](prints/progresso.png) | ![Aparelhos](prints/aparelhos.png) |
 
+| Refeição com foto + IA | Relatório para a nutri |
+|---|---|
+| ![Refeição](prints/refeicao-ia.png) | ![Relatório](prints/relatorio-nutri.png) |
+
 | Painel do treinador | Tema neon |
 |---|---|
 | ![Painel](prints/painel-treinador.png) | ![Neon](prints/tema-neon.png) |
 
 ## O que tem nesta versão (MVP)
 - **Perfil**: nome, sexo, nascimento, altura, objetivo (perder, manter, ganhar) e nível de atividade.
-- **Metas diárias**: calorias pela fórmula de Mifflin-St Jeor (com piso de segurança) e água = 35 ml por kg. O treinador pode ajustar as duas.
-- **Diário**: copos de água, refeições com atalhos de alimentos comuns, treino do dia.
+- **Metas diárias**: calorias pela fórmula de Mifflin-St Jeor (com piso de segurança), macros (proteína 1,6–2 g/kg, gordura 25%, resto carboidrato) e água = 35 ml por kg. O treinador pode ajustar calorias e água.
+- **Refeição com foto + IA**: a pessoa copia o comando pronto, manda junto com a foto do prato para o ChatGPT, Claude ou Gemini e cola a resposta no app, que lê sozinho kcal, carboidrato, proteína e gordura. Também dá para repetir refeições recentes ou digitar.
+- **Relatório para a nutricionista**: 30 dias de refeições, macros, água e medidas, pronto para imprimir ou salvar em PDF.
+- **Diário**: copos de água, refeições do dia com macros, treino do dia.
 - **Roupa**: número e letra pela tabela média brasileira (cintura e quadril) e previsão do próximo número pelo ritmo das medidas (ou pelo plano de calorias, quando ainda há poucas medições).
 - **Progresso**: gráficos de peso e medidas, água/calorias dos últimos 14 dias, histórico.
-- **15 medalhas** (água, calorias, treinos, sequência, quilos, cintura, desceu um número).
+- **17 medalhas** (água, proteína, calorias, treinos, sequência, quilos, cintura, desceu um número).
 - **Guia de 19 aparelhos**: como fazer, ajuste, erros comuns e dica, com busca e filtro.
 - **Painel do treinador**: quem está em dia, quem sumiu, evolução de cada aluna, recado que aparece na tela dela.
 - Tema claro e tema neon; backup em arquivo.

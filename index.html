@@ -14,13 +14,13 @@
   --bg:#f6f4fa;--card:#ffffff;--ink:#1e1b2e;--muted:#716c88;--line:#ece8f4;
   --p:#ff5577;--p2:#ff8a5b;--a:#10b3a3;--warn:#f59e0b;--ok:#16a34a;--bad:#e11d48;
   --grad:linear-gradient(135deg,#ff5577,#ff8a5b);
-  --soft:#fff0f3;--shadow:0 8px 28px rgba(60,30,90,.08);--glow:none;
+  --soft:#fff0f3;--shadow:0 8px 28px rgba(60,30,90,.08);--glow:none;--mc:#f59e0b;--mp:#ff5577;--mg:#7c5cff;
 }
 [data-theme="neon"]{
   --bg:#0a0a13;--card:#14141f;--ink:#f3f1ff;--muted:#9b97b9;--line:#262638;
   --p:#ff2d95;--p2:#8b5cf6;--a:#22e6c8;--warn:#fbbf24;--ok:#4ade80;--bad:#fb7185;
   --grad:linear-gradient(135deg,#ff2d95,#8b5cf6);
-  --soft:#24122a;--shadow:0 0 0 1px #262638;--glow:0 0 18px rgba(255,45,149,.35);
+  --soft:#24122a;--shadow:0 0 0 1px #262638;--glow:0 0 18px rgba(255,45,149,.35);--mc:#fbbf24;--mp:#ff2d95;--mg:#a78bfa;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45}
@@ -188,7 +188,18 @@ function metas(p){
   kcal = Math.max(piso, kcal);
   kcal = Math.round(kcal/10)*10;
   const agua = Math.round(peso*35/50)*50;
-  return { peso, tmb:Math.round(tmb), gasto:Math.round(gasto), kcal: p.metaKcal || kcal, agua: p.metaAgua || agua, kcalAuto:kcal, aguaAuto:agua, imc: peso/((alt/100)**2) };
+  const kcalF = p.metaKcal || kcal;
+  // macros: proteína por kg conforme objetivo, gordura 25% das kcal, carboidrato o restante
+  const prot = Math.round(peso * ({perder:1.8, manter:1.6, ganhar:2.0}[p.objetivo] || 1.6));
+  const gord = Math.round(kcalF*0.25/9);
+  const carb = Math.max(0, Math.round((kcalF - prot*4 - gord*9)/4));
+  return { peso, tmb:Math.round(tmb), gasto:Math.round(gasto), kcal: kcalF, agua: p.metaAgua || agua, kcalAuto:kcal, aguaAuto:agua, imc: peso/((alt/100)**2), prot, carb, gord };
+}
+function macrosDoDia(d){ return (d.ref||[]).reduce((a,r)=>({c:a.c+(+r.c||0), p:a.p+(+r.p||0), g:a.g+(+r.g||0)}),{c:0,p:0,g:0}); }
+function barrasMacro(m, mt){
+  const L = [['Carboidrato','c','carb','var(--mc)'],['Proteína','p','prot','var(--mp)'],['Gordura','g','gord','var(--mg)']];
+  return L.map(([t,k,km,cl])=>`<div style="margin-top:10px"><div class="row between small"><span><b style="color:${cl}">●</b> ${t}</span><span><b>${Math.round(m[k])}</b> / ${mt[km]} g</span></div>
+    <div class="bar" style="height:8px;margin-top:4px"><i style="width:${Math.min(100,m[k]/mt[km]*100)}%;background:${cl}"></i></div></div>`).join('');
 }
 function imcTxt(v){ if(v<18.5) return 'abaixo do peso'; if(v<25) return 'peso adequado'; if(v<30) return 'sobrepeso'; return 'obesidade'; }
 
@@ -279,6 +290,8 @@ function medalhas(p){
     {m:'💧', t:'Hidratada', d:'Bateu a água 1 dia', ok:aguaOk.length>=1},
     {m:'🌊', t:'Rio que corre', d:'Água 7 dias seguidos', ok:maiorSequencia(aguaOk)>=7},
     {m:'🥗', t:'Prato certo', d:'7 dias na meta de kcal', ok:kcalOk.length>=7},
+    {m:'🍗', t:'Proteína em dia', d:'7 dias batendo a proteína', ok:datas.filter(k=>macrosDoDia(ds[k]).p>=mt.prot*.9).length>=7},
+    {m:'📸', t:'Fotógrafa', d:'20 refeições registradas', ok:datas.reduce((a,k)=>a+(ds[k].ref||[]).length,0)>=20},
     {m:'🏋️', t:'Bora treinar', d:'1º treino marcado', ok:treinos.length>=1},
     {m:'💪', t:'Dez na conta', d:'10 treinos', ok:treinos.length>=10},
     {m:'🔥', t:'Imparável', d:'30 treinos', ok:treinos.length>=30},
@@ -295,12 +308,11 @@ function medalhas(p){
   ];
 }
 
-/* ---------------- alimentos rápidos ---------------- */
-const COMIDAS = [
-  ['Arroz (4 colheres)',160],['Feijão (1 concha)',100],['Frango grelhado 100g',165],['Carne magra 100g',200],
-  ['Ovo cozido',70],['Pão francês',135],['Tapioca média',130],['Batata-doce 100g',86],['Salada à vontade',30],
-  ['Banana',90],['Maçã',70],['Iogurte natural',110],['Whey (1 dose)',120],['Café com açúcar',50],
-  ['Pastel de carne',300],['Refrigerante lata',140],['Pizza (1 fatia)',280],['Açaí 300ml',330]
+/* ---------------- refeições usadas só nos dados de exemplo [nome, kcal, carbo, prot, gord] ---------------- */
+const EXEMPLO_REF = [
+  ['Arroz, feijão, frango e salada',620,72,45,14],['Pão com ovo e café',330,30,16,15],['Iogurte com banana e aveia',290,45,12,6],
+  ['Marmita de carne com legumes',680,60,42,28],['Tapioca com queijo',340,40,14,13],['Omelete com salada',310,6,22,22],
+  ['Whey com fruta',210,25,25,2],['Macarrão com carne moída',720,85,38,22],['Salada com atum',380,14,32,20],['Pastel e caldo de cana',650,95,12,24]
 ];
 
 /* ---------------- aparelhos ---------------- */
@@ -535,6 +547,7 @@ function telaInicio(){
     <div class="center">${anel(kc/mt.kcal, kc>mt.kcal*1.1?'var(--bad)':'var(--p)', kc,'de '+mt.kcal)}<div class="small" style="margin-top:6px">🔥 Calorias</div></div>
     <div class="center">${anel(d.treino?1:0,'var(--p2)', d.treino?'✓':'—', d.treino?(d.min||0)+' min':'hoje')}<div class="small" style="margin-top:6px">🏋️ Treino</div></div>
   </div>
+  ${barrasMacro(macrosDoDia(d), mt)}
   <div class="row" style="margin-top:14px;gap:8px">
     <button class="btn sm" style="flex:1" onclick="addAgua(250,'${hoje()}')">+ 250ml</button>
     <button class="btn ghost sm" style="flex:1" onclick="modalComida()">+ Refeição</button>
@@ -560,11 +573,13 @@ function telaDiario(){
     <div class="cups">${Array.from({length:Math.max(copos,cheios)},(_,i)=>`<button class="cup ${i<cheios?'f':''}" onclick="setCopos(${i+1})" title="${(i+1)*250}ml"></button>`).join('')}</div>
     <div class="small muted">Cada copo = 250ml. Toque no copo para marcar até ele.</div>
     <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" onclick="addAgua(250,'${k}')">+250</button><button class="btn sm ghost" onclick="addAgua(500,'${k}')">+500</button><button class="btn sm line" onclick="addAgua(-250,'${k}')">−250</button></div></div>
-  <div class="card"><div class="row between"><h3>🔥 Calorias</h3><b style="color:${kc>mt.kcal*1.1?'var(--bad)':'inherit'}">${kc} / ${mt.kcal}</b></div>
-    <div class="bar" style="margin:10px 0"><i style="width:${Math.min(100,kc/mt.kcal*100)}%"></i></div>
+  <div class="card"><div class="row between"><h3>🍽️ Refeições</h3><b style="color:${kc>mt.kcal*1.1?'var(--bad)':'inherit'}">${kc} / ${mt.kcal} kcal</b></div>
+    <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.min(100,kc/mt.kcal*100)}%"></i></div>
     <div class="small muted">${kc<mt.kcal?`Ainda cabem <b>${mt.kcal-kc} kcal</b> hoje.`:kc<=mt.kcal*1.1?'Na meta! 👏':'Passou um pouco hoje. Amanhã é outro dia 😉'}</div>
-    ${(d.ref||[]).map((r,i)=>`<div class="li"><div style="flex:1">${esc(r.n)}</div><b>${r.k} kcal</b><button class="x" onclick="delComida(${i})">✕</button></div>`).join('')}
-    <button class="btn ghost full" style="margin-top:10px" onclick="modalComida()">+ Adicionar o que comi</button></div>
+    ${barrasMacro(macrosDoDia(d), mt)}
+    <div style="margin-top:8px">${(d.ref||[]).map((r,i)=>`<div class="li"><div style="flex:1;min-width:0"><div>${r.t?`<span class="tag">${esc(r.t)}</span> `:''}${esc(r.n)}</div>
+      <div class="small muted">C ${Math.round(r.c||0)}g · P ${Math.round(r.p||0)}g · G ${Math.round(r.g||0)}g</div></div><b style="white-space:nowrap">${r.k} kcal</b><button class="x" onclick="delComida(${i})">✕</button></div>`).join('')}</div>
+    <button class="btn full" style="margin-top:12px" onclick="modalComida()">📸 Registrar refeição</button></div>
   <div class="card"><div class="row between"><h3>🏋️ Treino</h3>
     <button class="chip ${d.treino?'':'off'}" onclick="toggleTreino('${k}')">${d.treino?'✓ Treinei':'Não treinei'}</button></div>
     ${d.treino?`<label>Quanto tempo? (min)</label><input inputmode="numeric" value="${d.min||''}" onchange="setMin(this.value)">
@@ -575,18 +590,107 @@ function setCopos(n){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.ag
 function setMin(v){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.min=parseInt(v)||0; DB.salvarDia(p.id,S.diaSel,d); toast('Salvo'); }
 function setTipo(v){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.tipo=v; DB.salvarDia(p.id,S.diaSel,d); toast('Salvo'); }
 function delComida(i){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.ref.splice(i,1); DB.salvarDia(p.id,S.diaSel,d); render(); }
+/* ---------- refeição: foto + IA ---------- */
+const PROMPT_IA = `Você é um assistente de nutrição. Analise a foto da minha refeição.
+1. Liste cada alimento que aparece e estime a porção (em gramas ou medida caseira).
+2. Estime calorias, carboidratos, proteínas e gorduras de cada item e some tudo.
+3. Se algo não estiver claro na foto, use a estimativa mais provável e diga qual foi.
+Termine a resposta EXATAMENTE neste formato, sem nada depois:
+REFEICAO: nome curto da refeição
+KCAL: número
+CARBO: gramas
+PROTEINA: gramas
+GORDURA: gramas`;
+const TIPOS_REF = ['Café da manhã','Lanche','Almoço','Lanche da tarde','Jantar','Ceia'];
+function tipoPorHora(){ const h=new Date().getHours(); return h<10?'Café da manhã':h<12?'Lanche':h<15?'Almoço':h<18?'Lanche da tarde':h<22?'Jantar':'Ceia'; }
+function recentes(p){
+  const ds = DB.dias(p.id), vistos = new Set(), out = [];
+  for(const k of Object.keys(ds).sort().reverse()){ for(const r of (ds[k].ref||[]).slice().reverse()){ const key=r.n.toLowerCase(); if(!vistos.has(key)){ vistos.add(key); out.push(r); } if(out.length>=5) return out; } }
+  return out;
+}
 function modalComida(){
-  abrirModal(`<h2 style="margin-top:0">O que você comeu?</h2>
-  <p class="small muted">Toque num item rápido ou escreva o seu.</p>
-  <div class="foodgrid">${COMIDAS.map(([n,k],i)=>`<button class="chip" onclick="addComida(${i})">${esc(n)} · ${k}</button>`).join('')}</div>
-  <h3 style="margin-top:16px">Outro alimento</h3>
-  <div class="grid2"><div><label>Nome</label><input id="c_n" placeholder="Ex.: marmita"></div><div><label>Calorias (kcal)</label><input id="c_k" inputmode="numeric" placeholder="450"></div></div>
-  <button class="btn full" style="margin-top:14px" onclick="addComidaLivre()">Adicionar</button>
+  const p = perfilAtivo(); const rec = recentes(p); S.rec = rec;
+  abrirModal(`<h2 style="margin-top:0">📸 Registrar refeição</h2>
+  <div class="box" style="margin-top:0"><b>1.</b> Tire a foto do prato.<br><b>2.</b> Copie o comando abaixo e mande <b>junto com a foto</b> para uma IA (ChatGPT, Claude ou Gemini).<br><b>3.</b> Copie a resposta da IA e cole aqui embaixo.</div>
+  <button class="btn full" style="margin-top:12px" onclick="copiarPrompt()">📋 Copiar comando para a IA</button>
+  <div class="row" style="gap:6px;margin-top:8px">
+    <a class="btn line sm" style="flex:1;text-align:center;text-decoration:none" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+    <a class="btn line sm" style="flex:1;text-align:center;text-decoration:none" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+    <a class="btn line sm" style="flex:1;text-align:center;text-decoration:none" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a></div>
+  <p class="small muted" style="margin-top:6px">Dica: escreva junto o que a foto não mostra, tipo "usei 1 colher de azeite" ou "comi só metade".</p>
+  <label>Cole aqui a resposta da IA</label>
+  <textarea id="c_cola" rows="4" placeholder="REFEICAO: Arroz, feijão e frango&#10;KCAL: 620&#10;CARBO: 70&#10;PROTEINA: 45&#10;GORDURA: 15" oninput="lerResposta(this.value)"></textarea>
+  <div id="c_ok" class="small" style="margin-top:6px"></div>
+  ${rec.length?`<label>Ou repita uma refeição recente</label><div class="row wrap" style="gap:6px">${rec.map((r,i)=>`<button class="chip" onclick="usarRecente(${i})">${esc(r.n)} · ${r.k}</button>`).join('')}</div>`:''}
+  <h3 style="margin-top:16px">Confira e salve</h3>
+  <div class="grid2"><div><label>Refeição</label><select id="c_t">${TIPOS_REF.map(t=>`<option ${t===tipoPorHora()?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div><label>O que era</label><input id="c_n" placeholder="Ex.: marmita"></div></div>
+  <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:8px">
+    <div><label>Kcal</label><input id="c_k" inputmode="numeric"></div>
+    <div><label>Carbo g</label><input id="c_c" inputmode="decimal"></div>
+    <div><label>Prot g</label><input id="c_p" inputmode="decimal"></div>
+    <div><label>Gord g</label><input id="c_g" inputmode="decimal"></div></div>
+  <button class="btn full" style="margin-top:16px" onclick="salvarRefeicao()">Salvar refeição</button>
   <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Fechar</button>`);
 }
-function gravarComida(n,k){ const p=perfilAtivo(); const key=S.tab==='inicio'?hoje():(S.diaSel||hoje()); const d=DB.dia(p.id,key); (d.ref ||= []).push({n,k}); DB.salvarDia(p.id,key,d); toast(`+ ${n} (${k} kcal)`); }
-function addComida(i){ gravarComida(COMIDAS[i][0], COMIDAS[i][1]); render(); }
-function addComidaLivre(){ const n=$('#c_n').value.trim()||'Refeição', k=parseInt($('#c_k').value); if(!k||k<0||k>5000){ toast('Coloque as calorias'); return; } gravarComida(n,k); fecharModal(); render(); }
+async function copiarPrompt(){
+  try { await navigator.clipboard.writeText(PROMPT_IA); toast('Comando copiado! Agora cole na IA junto com a foto'); }
+  catch(e){ const t=document.createElement('textarea'); t.value=PROMPT_IA; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); toast('Comando copiado!'); }catch(_){ toast('Não deu para copiar automático'); } t.remove(); }
+}
+function pegaNum(txt, re){ const m = txt.match(re); return m ? num(m[1]) : null; }
+function lerResposta(bruto){
+  const txt = String(bruto||'').replace(/[*_`#>]/g,'');
+  const n = (txt.match(/REFEI[CÇ][AÃ]O\s*[:=\-]\s*(.+)/i)||[])[1];
+  const k = pegaNum(txt,/(?:KCAL|CALORIAS?)\s*[:=\-]\s*~?\s*([\d.,]+)/i);
+  const c = pegaNum(txt,/CARBO(?:IDRATOS?)?\s*[:=\-]\s*~?\s*([\d.,]+)/i);
+  const pr = pegaNum(txt,/PROTE[IÍ]NAS?\s*[:=\-]\s*~?\s*([\d.,]+)/i);
+  const g = pegaNum(txt,/GORDURAS?\s*[:=\-]\s*~?\s*([\d.,]+)/i);
+  if(n) $('#c_n').value = n.replace(/[*_`]/g,'').trim().slice(0,80);
+  if(c!=null) $('#c_c').value = Math.round(c);
+  if(pr!=null) $('#c_p').value = Math.round(pr);
+  if(g!=null) $('#c_g').value = Math.round(g);
+  let kc = k; if(kc==null && (c!=null||pr!=null||g!=null)) kc = (c||0)*4+(pr||0)*4+(g||0)*9;
+  if(kc!=null) $('#c_k').value = Math.round(kc);
+  const achou = [k,c,pr,g].filter(v=>v!=null).length;
+  $('#c_ok').innerHTML = !txt.trim() ? '' : achou>=3 ? '<span style="color:var(--ok)">✓ Li a resposta da IA. Confira os números e salve.</span>' : '<span style="color:var(--warn)">Não achei todos os números. Confira se colou a parte final da resposta, ou preencha à mão.</span>';
+}
+function usarRecente(i){ const r=S.rec[i]; $('#c_n').value=r.n; $('#c_k').value=r.k; $('#c_c').value=Math.round(r.c||0); $('#c_p').value=Math.round(r.p||0); $('#c_g').value=Math.round(r.g||0); }
+function salvarRefeicao(){
+  const n = $('#c_n').value.trim() || $('#c_t').value;
+  let k = parseInt($('#c_k').value); const c = num($('#c_c').value)||0, pr = num($('#c_p').value)||0, g = num($('#c_g').value)||0;
+  if(!k && (c||pr||g)) k = Math.round(c*4+pr*4+g*9);
+  if(!k || k<0 || k>6000){ toast('Coloque as calorias (ou cole a resposta da IA)'); return; }
+  gravarComida({n, k, c, p:pr, g, t:$('#c_t').value, h:new Date().toTimeString().slice(0,5)});
+  fecharModal(); render();
+}
+function gravarComida(r){ const p=perfilAtivo(); const key=S.tab==='inicio'?hoje():(S.diaSel||hoje()); const d=DB.dia(p.id,key); (d.ref ||= []).push(r); DB.salvarDia(p.id,key,d); toast(`🍽️ ${r.n}: ${r.k} kcal`); }
+
+/* ---------- relatório para a nutricionista ---------- */
+function relatorioNutri(id){
+  const p = id ? DB.perfil(id) : perfilAtivo(), mt = metas(p), ds = DB.dias(p.id);
+  const dias = Object.keys(ds).filter(k=>k>=addDias(hoje(),-29) && (ds[k].ref||[]).length).sort().reverse();
+  const ms = DB.medidas(p.id);
+  const tot = dias.map(k=>({k, kc:kcalDoDia(ds[k]), m:macrosDoDia(ds[k])}));
+  const med = a => a.length? Math.round(a.reduce((x,y)=>x+y,0)/a.length) : 0;
+  const linhas = dias.map(k=>{ const d=ds[k]; return `<tr class="dia"><td colspan="4"><b>${fmtDL(k)}</b> · ${kcalDoDia(d)} kcal · água ${n1(d.agua/1000)} L${d.treino?' · treinou':''}</td></tr>`+
+    d.ref.map(r=>`<tr><td>${esc(r.t||'')} ${r.h?'('+r.h+')':''}</td><td>${esc(r.n)}</td><td>${r.k}</td><td>${Math.round(r.c||0)} / ${Math.round(r.p||0)} / ${Math.round(r.g||0)}</td></tr>`).join(''); }).join('');
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório alimentar - ${esc(p.nome)}</title>
+  <style>body{font-family:Arial,sans-serif;color:#222;max-width:820px;margin:24px auto;padding:0 16px;font-size:13px}h1{font-size:20px;margin-bottom:2px}h2{font-size:15px;margin-top:22px;border-bottom:2px solid #ff5577;padding-bottom:4px}
+  table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid #eee;text-align:left}tr.dia td{background:#fff0f3;padding-top:10px}.m{color:#777}.k{display:inline-block;margin:4px 18px 4px 0}
+  button{padding:10px 18px;border:none;border-radius:10px;background:#ff5577;color:#fff;font-weight:bold;cursor:pointer}@media print{button{display:none}}</style></head><body>
+  <button onclick="print()">🖨️ Imprimir / salvar em PDF</button>
+  <h1>Relatório alimentar: ${esc(p.nome)}</h1><div class="m">Gerado pelo ${APP.nome} em ${new Date().toLocaleDateString('pt-BR')} · últimos 30 dias · ${idade(p.nasc)} anos · ${p.altura} cm · objetivo: ${OBJ[p.objetivo]?.t}</div>
+  <h2>Resumo</h2>
+  <span class="k">Dias registrados: <b>${dias.length}</b></span><span class="k">Média: <b>${med(tot.map(x=>x.kc))} kcal/dia</b></span>
+  <span class="k">Carbo: <b>${med(tot.map(x=>x.m.c))} g</b></span><span class="k">Proteína: <b>${med(tot.map(x=>x.m.p))} g</b></span><span class="k">Gordura: <b>${med(tot.map(x=>x.m.g))} g</b></span>
+  <div class="m">Metas do app: ${mt.kcal} kcal · C ${mt.carb} g · P ${mt.prot} g · G ${mt.gord} g · água ${n1(mt.agua/1000)} L</div>
+  <h2>Medidas</h2><table><tr><th>Data</th><th>Peso</th><th>Cintura</th><th>Quadril</th></tr>${ms.slice(-8).reverse().map(m=>`<tr><td>${m.data.split('-').reverse().join('/')}</td><td>${n1(m.peso)} kg</td><td>${n1(m.cintura)} cm</td><td>${n1(m.quadril)} cm</td></tr>`).join('')}</table>
+  <h2>Diário alimentar</h2><table><tr><th>Refeição</th><th>Alimento</th><th>Kcal</th><th>C / P / G (g)</th></tr>${linhas||'<tr><td colspan="4">Sem refeições registradas.</td></tr>'}</table>
+  <p class="m" style="margin-top:20px">Valores estimados pela pessoa (fotos analisadas por IA ou digitados). Servem como histórico de hábitos e não como medida exata.</p></body></html>`;
+  const w = window.open('', '_blank');
+  if(!w){ toast('Libere as janelas pop-up para abrir o relatório'); return; }
+  w.document.write(html); w.document.close();
+}
 
 /* ---------------- PROGRESSO ---------------- */
 const METRICAS = {peso:['Peso','kg'], cintura:['Cintura','cm'], quadril:['Quadril','cm'], busto:['Busto','cm'], braco:['Braço','cm'], coxa:['Coxa','cm']};
@@ -602,7 +706,7 @@ function blocoProgresso(p, paraTreinador){
   </div>
   <div class="card"><div class="row wrap" style="gap:6px;margin-bottom:10px">${Object.entries(METRICAS).map(([k,[t]])=>`<button class="chip ${S.metrica===k?'':'off'}" onclick="S.metrica='${k}';render()">${t}</button>`).join('')}</div>
     <div class="chartbox">${pts.length?'<canvas id="chMed"></canvas>':'<p class="muted center" style="padding-top:80px">Sem medições de '+METRICAS[camp][0].toLowerCase()+' ainda.</p>'}</div></div>
-  <div class="card"><h3>Últimos 14 dias</h3><p class="small muted">Água e calorias em % da meta (100% = bateu).</p><div class="chartbox"><canvas id="chSem"></canvas></div></div>
+  <div class="card"><h3>Últimos 14 dias</h3><p class="small muted">Água, calorias e proteína em % da meta (100% = bateu).</p><div class="chartbox"><canvas id="chSem"></canvas></div></div>
   <div class="card"><div class="row between"><h3>Histórico de medidas</h3>${paraTreinador?'':`<button class="btn sm" onclick="modalMedida()">+ Medir</button>`}</div>
   <div style="overflow-x:auto"><table><tr><th>Data</th><th>Peso</th><th>Cint.</th><th>Quad.</th><th>Roupa</th><th></th></tr>
   ${ms.slice().reverse().map(m=>{ const t=tamanho(p.sexo,m.cintura,m.quadril); return `<tr><td>${fmtD(m.data)}/${m.data.slice(2,4)}</td><td>${n1(m.peso)}</td><td>${n1(m.cintura)}</td><td>${n1(m.quadril)}</td><td>${t?t.n:'—'}</td><td>${paraTreinador?'':`<button class="x" onclick="delMedida('${m.id}')">✕</button>`}</td></tr>`; }).join('')}</table></div></div>`;
@@ -625,14 +729,15 @@ function desenharGraficos(p){
     const kc = ks.map(k=>Math.round(kcalDoDia(DB.dia(p.id,k))/mt.kcal*100));
     charts.push(new Chart(c2,{type:'bar',data:{labels:ks.map(fmtD),datasets:[
       {label:'Água %',data:ag,backgroundColor:cor('--a'),borderRadius:6},
-      {label:'Calorias %',data:kc,backgroundColor:cor('--p'),borderRadius:6}]},
+      {label:'Calorias %',data:kc,backgroundColor:cor('--p2'),borderRadius:6},
+      {label:'Proteína %',data:ks.map(k=>Math.round(macrosDoDia(DB.dia(p.id,k)).p/mt.prot*100)),backgroundColor:cor('--mg'),borderRadius:6}]},
       options:{...base,plugins:{...base.plugins,legend:{display:true,labels:{color:cor('--muted'),boxWidth:12}}}}}));
   }
 }
 function telaProgresso(){
   const p = perfilAtivo(), med = medalhas(p);
   return `${topo('Seu progresso')}
-  <button class="btn full" style="margin-bottom:12px" onclick="modalMedida()">📏 Registrar nova medição</button>
+  <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" onclick="modalMedida()">📏 Nova medição</button><button class="btn ghost" style="flex:1" onclick="relatorioNutri()">🧾 Relatório p/ nutri</button></div>
   ${blocoProgresso(p)}
   ${cardRoupa(p)}
   <h2>Medalhas <span class="muted small">${med.filter(m=>m.ok).length}/${med.length}</span></h2>
@@ -696,15 +801,19 @@ function telaPerfil(){
   <h2>Suas metas diárias</h2>
   <div class="card">
     <div class="li"><div style="flex:1">🔥 Calorias</div><b>${mt.kcal} kcal</b></div>
+    <div class="li"><div style="flex:1"><b style="color:var(--mc)">●</b> Carboidrato</div><b>${mt.carb} g</b></div>
+    <div class="li"><div style="flex:1"><b style="color:var(--mp)">●</b> Proteína</div><b>${mt.prot} g</b></div>
+    <div class="li"><div style="flex:1"><b style="color:var(--mg)">●</b> Gordura</div><b>${mt.gord} g</b></div>
     <div class="li"><div style="flex:1">💧 Água</div><b>${n1(mt.agua/1000)} L</b></div>
     <div class="li"><div style="flex:1">⚡ Gasto do dia (estimado)</div><b>${mt.gasto} kcal</b></div>
-    <p class="small muted" style="margin-top:8px">${p.metaKcal||p.metaAgua?'Metas ajustadas pelo seu treinador.':'Calorias pela fórmula de Mifflin-St Jeor com seu nível de atividade e objetivo; água = 35 ml por kg. As metas se atualizam quando você registra um peso novo.'}</p>
+    <p class="small muted" style="margin-top:8px">${p.metaKcal||p.metaAgua?'Metas ajustadas pelo seu treinador.':'Calorias pela fórmula de Mifflin-St Jeor com seu nível de atividade e objetivo; proteína de 1,6 a 2 g por kg conforme o objetivo, gordura 25% das calorias e o resto em carboidrato; água = 35 ml por kg. As metas se atualizam quando você registra um peso novo.'}</p>
   </div>
   <h2>Aparência</h2>
   <div class="card"><div class="seg"><button class="${mem.tema!=='neon'?'on':''}" onclick="mem.tema='claro';memSave();render()">☀️ Claro</button><button class="${mem.tema==='neon'?'on':''}" onclick="mem.tema='neon';memSave();render()">🌙 Neon</button></div></div>
   <h2>Dados</h2>
   <div class="card">
-    <button class="btn ghost full" onclick="exportar()">⬇️ Fazer backup (arquivo)</button>
+    <button class="btn ghost full" onclick="relatorioNutri()">🧾 Relatório para a nutricionista</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="exportar()">⬇️ Fazer backup (arquivo)</button>
     <button class="btn line full" style="margin-top:8px" onclick="$('#imp').click()">⬆️ Restaurar backup</button>
     <input type="file" id="imp" accept=".json" style="display:none" onchange="importar(this)">
     <button class="btn line full" style="margin-top:8px" onclick="mem.ativo=null;memSave();render()">🔁 Trocar de perfil</button>
@@ -729,6 +838,7 @@ function resumoAluna(p){
   const aguaPct = Math.round(sete.filter(d=>d.agua>=mt.agua).length/7*100);
   const kcalPct = Math.round(sete.filter(d=>{const v=kcalDoDia(d); return v>=mt.kcal*.7&&v<=mt.kcal*1.1;}).length/7*100);
   const treinos = sete.filter(d=>d.treino).length;
+  const protPct = Math.round(sete.filter(d=>macrosDoDia(d).p>=mt.prot*.9).length/7*100);
   const pI = ms.find(m=>m.peso!=null)?.peso, pF = ultimaMedida(p.id,'peso');
   const cI = ms.find(m=>m.cintura!=null)?.cintura, cF = ultimaMedida(p.id,'cintura');
   const t = tamanho(p.sexo, cF, ultimaMedida(p.id,'quadril'));
@@ -737,7 +847,7 @@ function resumoAluna(p){
   if(parado>=7) st={t:`Sumiu há ${parado>900?'muito tempo':parado+' dias'}`, c:'bad'};
   else if(parado>=3) st={t:`${parado} dias sem registrar`, c:'warn'};
   else if(ultMed>=21) st={t:'Medição atrasada', c:'warn'};
-  return {mt, ult, parado, aguaPct, kcalPct, treinos, dPeso:(pI&&pF)?pF-pI:null, dCint:(cI&&cF)?cF-cI:null, t, st, ultMed};
+  return {mt, ult, parado, aguaPct, kcalPct, protPct, treinos, dPeso:(pI&&pF)?pF-pI:null, dCint:(cI&&cF)?cF-cI:null, t, st, ultMed};
 }
 function telaPainel(){
   const ps = DB.perfis().filter(p=>p.completo);
@@ -779,6 +889,7 @@ function telaAlunaTreinador(){
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:12px">
     <div class="card kpi"><div class="small muted">Água na meta (7d)</div><div class="big">${r.aguaPct}%</div></div>
     <div class="card kpi"><div class="small muted">Calorias na meta (7d)</div><div class="big">${r.kcalPct}%</div></div>
+    <div class="card kpi"><div class="small muted">Proteína na meta (7d)</div><div class="big">${r.protPct}%</div></div>
     <div class="card kpi"><div class="small muted">Treinos (7d)</div><div class="big">${r.treinos}</div></div>
     <div class="card kpi"><div class="small muted">Última medição</div><div class="big">${r.ultMed>900?'—':r.ultMed+'d'}</div></div>
   </div>
@@ -791,6 +902,7 @@ function telaAlunaTreinador(){
     <div class="grid2"><div><label>Meta de calorias (auto: ${r.mt.kcalAuto})</label><input id="t_kcal" inputmode="numeric" value="${p.metaKcal||''}" placeholder="automática"></div>
     <div><label>Meta de água ml (auto: ${r.mt.aguaAuto})</label><input id="t_agua" inputmode="numeric" value="${p.metaAgua||''}" placeholder="automática"></div></div>
     <button class="btn full" style="margin-top:14px" onclick="salvarTreinador()">Salvar ajustes</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="relatorioNutri('${p.id}')">🧾 Relatório alimentar (30 dias)</button>
     <button class="btn ghost full" style="margin-top:8px" onclick="abrirComoAluna()">👀 Abrir o app como ela (para registrar medidas)</button>
     <button class="btn danger full" style="margin-top:8px" onclick="excluirAluna()">Excluir aluna</button>
   </div>`;
@@ -841,7 +953,7 @@ function carregarExemplo(ficarTreinador){
       if(rnd()>b.adesao) continue;
       const k = addDias(hoje(),-i);
       const ref = []; let tot = 0, alvo = mt.kcal*(.8+rnd()*.35);
-      while(tot<alvo){ const c = COMIDAS[Math.floor(rnd()*14)]; ref.push({n:c[0],k:c[1]}); tot+=c[1]; }
+      const tps=['Café da manhã','Almoço','Lanche da tarde','Jantar','Ceia']; let ti=0; while(tot<alvo && ti<5){ const c = EXEMPLO_REF[Math.floor(rnd()*EXEMPLO_REF.length)]; ref.push({n:c[0],k:c[1],c:c[2],p:c[3],g:c[4],t:tps[ti++]}); tot+=c[1]; }
       DB.salvarDia(id,k,{agua:Math.round(mt.agua*(.7+rnd()*.5)/250)*250, ref, treino:rnd()<.7, min:40+Math.floor(rnd()*30), tipo:''});
     }
   }
