@@ -47,3 +47,12 @@ Os dados ficam salvos no navegador do aparelho. Para ver funcionando, toque em *
 Banco de dados (Firebase) com login, para cada aluna usar no próprio celular e aparecer sozinha no painel do treinador. O código já concentra todo acesso a dados no objeto `DB`, então só ele muda.
 
 > Conteúdo educativo. Não substitui avaliação de profissional de Educação Física (CREF), nutricionista ou médico.
+
+## Corpo 3D (em teste)
+Página de teste: `corpo3d.html`. Corpo humano 3D feminino e masculino que gira com o dedo, dá zoom e acende o músculo tocado.
+- Corpos gerados a partir do **MakeHuman** (malha base e alvos sob **CC0 / domínio público**): livre para qualquer uso, inclusive comercial, sem obrigação de abrir código.
+- As regiões dos músculos são calculadas pelo script `ferramentas/gerar-corpo3d.py` e salvas em `modelos/corpo-f.bin` e `modelos/corpo-m.bin` (~330 KB cada).
+
+| Glúteo (feminino) | Dorsais (masculino) |
+|---|---|
+| ![Glúteo](prints/corpo3d-gluteo.png) | ![Dorsais](prints/corpo3d-dorsais.png) |
