@@ -117,6 +117,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p)}
 .apcard .bd{padding:10px 12px 12px}.apcard .bd b{font-size:.88rem;line-height:1.25;display:block}
 .apcard .bd .small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
 .apfoto{width:100%;border-radius:18px;display:block;object-fit:cover;max-height:60vh}
+.ilu{object-fit:contain!important;background:#fff}
 .apmini{width:96px;height:72px;object-fit:cover;border-radius:12px;margin-top:8px;border:2px solid var(--line)}
 .vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}
 .vid.vert{aspect-ratio:9/16;height:min(68vh,560px);width:auto;margin:0 auto}
@@ -929,6 +930,7 @@ function apList(){
   return [...APARELHOS, ...(window.APARELHOS_EXTRA||[]), ...(mem.apExtra||[])].map(a=>({...a, id:a.id||slug(a.nome), ic:a.ic||ICO_GRUPO[a.g]||'perna'}));
 }
 function midiaDe(id){ return {...((window.MIDIA||{})[id]||{}), ...((mem.midia||{})[id]||{})}; }
+function ilustracao(md){ const sx=sexoCorpo(); return (sx==='M' ? (md.ilustracao_m||md.ilustracao_f) : (md.ilustracao_f||md.ilustracao_m)) || md.ilustracao || ''; }
 function parseVideo(url){
   if(!url) return null; url = url.trim(); let m;
   if((m = url.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/))) return {src:`https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1`, vertical:/shorts\//.test(url), nome:'YouTube'};
@@ -943,6 +945,8 @@ function htmlVideo(v){
   return `<div class="vid ${v.vertical?'vert':''}"><iframe src="${esc(v.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
 }
 function capa(a, md){
+  const il = ilustracao(md);
+  if(il) return `<img class="ilu" src="${esc(il)}" alt="${esc(a.nome)}" loading="lazy">`;
   if(md.foto) return `<img src="${esc(md.foto)}" alt="${esc(a.nome)}" loading="lazy">`;
   return a.m?.p?.length ? `<div class="nophc">${corpoSVG(a.m,{vista:melhorVista(a.m)})}</div>` : `<div class="noph">${ICO[a.ic]}</div>`;
 }
@@ -974,16 +978,17 @@ function gradeAparelhos(){
 function atualizarAparelhos(){ $('#listaAp').innerHTML = gradeAparelhos(); }
 function filtrarMusculo(id){ S.musc = (S.musc===id) ? null : id; S.filtro='Todos'; const y=window.scrollY; render(); window.scrollTo(0,y); if(S.musc) toast(MUSC[S.musc]); }
 function abrirAparelho(id){
-  const a = apList().find(x=>x.id===id); if(!a) return; const md = midiaDe(id), v = parseVideo(md.video);
+  const a = apList().find(x=>x.id===id); if(!a) return; const md = midiaDe(id), v = parseVideo(md.video), il = ilustracao(md);
   const trein = mem.modo==='treinador';
   const busca = 'https://www.youtube.com/results?search_query='+encodeURIComponent(a.nome+' execução correta');
   abrirModal(`
-    ${v ? htmlVideo(v) : md.foto ? `<img src="${esc(md.foto)}" class="apfoto">` : a.m?.p?.length ? '' : `<div class="apfoto noph" style="aspect-ratio:16/10">${ICO[a.ic]}</div>`}
-    ${v && md.foto ? `<img src="${esc(md.foto)}" class="apmini" alt="Foto do aparelho">` : ''}
+    ${il ? `<img src="${esc(il)}" class="apfoto ilu" alt="${esc(a.nome)}">` : ''}
+    ${v ? `<div style="margin-top:${il?'12px':'0'}">${il?'<h3 style="margin-bottom:8px">🎬 Vídeo do Personal</h3>':''}${htmlVideo(v)}</div>` : (!il && md.foto) ? `<img src="${esc(md.foto)}" class="apfoto">` : (!il && !a.m?.p?.length) ? `<div class="apfoto noph" style="aspect-ratio:16/10">${ICO[a.ic]}</div>` : ''}
+    ${(v||il) && md.foto ? `<img src="${esc(md.foto)}" class="apmini" alt="Foto do aparelho">` : ''}
     ${!v ? `<div class="box" style="text-align:center">🎬 Vídeo do ${esc(APP.treinador)} em breve<br><a href="${busca}" target="_blank" rel="noopener" style="color:var(--p);font-weight:600">Ver exemplos no YouTube →</a></div>`:''}
     <h2 style="margin:14px 0 2px">${esc(a.nome)}</h2>
     <div class="row wrap" style="gap:6px"><span class="tag">${esc(a.g)}</span><span class="small muted">${esc(a.mus)}</span></div>
-    ${a.m?.p?.length?`<div class="card mapa" style="margin-top:12px">${corpoSVG(a.m)}
+    ${a.m?.p?.length?`<div class="card mapa" style="margin-top:12px">${il?'':corpoSVG(a.m)}
       <div class="legenda"><span><i style="background:var(--sP2)"></i>Principal: ${a.m.p.map(x=>MUSC[x]).join(', ')}</span></div>
       ${a.m.s?.length?`<div class="legenda" style="margin-top:2px"><span><i style="background:var(--sS2)"></i>Ajuda: ${a.m.s.map(x=>MUSC[x]).join(', ')}</span></div>`:''}</div>`:''}
     ${trein?`<button class="btn ghost full" style="margin-top:12px" onclick="editarAparelho('${a.id}')">✏️ Foto e vídeo${a.custom?' / editar':''}</button>`:''}

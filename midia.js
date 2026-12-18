@@ -1,10 +1,11 @@
 /* =====================================================================
    PARREIRA FIT — fotos e vídeos dos aparelhos publicados para todas as alunas.
-   Cada linha: 'id-do-aparelho': { foto: 'midia/arquivo.jpg', video: 'link do YouTube/Instagram/TikTok' }
+   Cada linha: 'id-do-aparelho': { foto: 'midia/arquivo.jpg', video: 'link', ilustracao_f: 'midia/x-f.jpg', ilustracao_m: 'midia/x-m.jpg' }
    O id é o nome do aparelho em minúsculas, sem acento, com hífens (ex.: 'leg-press-45').
    Fotos ficam na pasta /midia do repositório.
    ===================================================================== */
 window.MIDIA = {
+  'elevacao-pelvica-hip-thrust': { ilustracao_f: 'midia/elevacao-pelvica-hip-thrust-f.jpg' },
   // 'leg-press-45': { foto: 'midia/leg-press-45.jpg', video: 'https://youtube.com/shorts/XXXXXXXXXXX' },
 };
 

@@ -26,6 +26,7 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 - **Progresso**: gráficos de peso e medidas, água/calorias dos últimos 14 dias, histórico.
 - **17 medalhas** (água, proteína, calorias, treinos, sequência, quilos, cintura, desceu um número).
 - **Mapa do corpo interativo, feminino e masculino** (desenho próprio, sem direitos de terceiros): toque no músculo e veja os aparelhos que trabalham ele; cada aparelho mostra os músculos principais e os que ajudam, de frente e de costas.
+- **Ilustrações anatômicas por aparelho** (feitas com IA, versão feminina e masculina; comandos em `ferramentas/comandos-ilustracoes.md`).
 - **Guia de aparelhos com foto e vídeo**: cartões com a foto do aparelho e o vídeo do treinador (YouTube, Instagram ou TikTok) tocando dentro do app, mais como fazer, ajuste, erros comuns e dica. No modo treinador dá para tirar a foto, colar o link do vídeo e criar aparelhos novos.
 - **Painel do treinador**: quem está em dia, quem sumiu, evolução de cada aluna, recado que aparece na tela dela.
 - Tema claro e tema neon; backup em arquivo.
