@@ -13,14 +13,15 @@ def tgt(name):
         if ln.startswith('#') or not ln.strip(): continue
         p=ln.split(); d[int(p[0])]=[float(p[1]),float(p[2]),float(p[3])]
     return d
-def corpo(sexo, musc=0.6, peso=0.5):
+def corpo(sexo, musc=1.0, peso=0.5):
     g='female' if sexo=='F' else 'male'
     P=V.copy()
     for r in ['african','asian','caucasian']:
         P+=tgt(f'macrodetails/{r}-{g}-young.target')/3
     # mistura de músculo (average->max) e peso
     P+=tgt(f'macrodetails/universal-{g}-young-averagemuscle-averageweight.target')*(1-musc)
-    P+=tgt(f'macrodetails/universal-{g}-young-maxmuscle-averageweight.target')*musc
+    P+=tgt(f'macrodetails/universal-{g}-young-maxmuscle-averageweight.target')*musc*0.45
+    P+=tgt(f'macrodetails/universal-{g}-young-maxmuscle-minweight.target')*musc*0.55
     return P
 if __name__=='__main__':
     used=sorted({i for f in faces for i in f})
@@ -134,8 +135,27 @@ def exportar(sx, out):
             c=Counter([rv[i],rv[i]]+[rv[j] for j in nb[i] if j in rv]); novo[i]=c.most_common(1)[0][0]
         rv=novo
     reg=np.array([ORDEM.index(rv[i]) for i in used],dtype=np.uint8)
+    # eixo principal de cada osso (por lado) para músculos de braço/perna
+    eixo={}
+    for bone in W:
+        ids=[i for i,w in W[bone] if w>0.5]
+        if len(ids)<10: continue
+        X=P[ids]-P[ids].mean(0); u=np.linalg.svd(X,full_matrices=False)[2][0]
+        if u[1]<0: u=-u
+        eixo[bone]=u
+    TORSO={'abdomen':(0,1,0),'lombar':(0,1,0),'ombro':(0,1,0),'gluteo_medio':(0.15,1,0),
+           'peito':(1,0.3,0),'trapezio':(1,-0.45,0),'dorsais':(0.55,1,0),'obliquos':(-0.6,1,0.2),'gluteos':(-0.75,1,0)}
+    fib=np.zeros((len(used),3),dtype=np.float32)
+    for k,i in enumerate(used):
+        r=rv[i]; sgn=1 if P[i,0]>=0 else -1
+        if r in TORSO:
+            d=np.array(TORSO[r],dtype=float); d[0]*=sgn
+        elif best[i] in eixo: d=eixo[best[i]]
+        else: d=np.array([0,1,0.0])
+        fib[k]=d/np.linalg.norm(d)
+    fib8=np.clip(np.round(fib*127),-127,127).astype(np.int8)
     with open(out,'wb') as f:
         f.write(np.array([len(pos),len(idx)*3],dtype=np.uint32).tobytes())
-        f.write(pos.tobytes()); f.write(idx.tobytes()); f.write(reg.tobytes())
+        f.write(pos.tobytes()); f.write(idx.tobytes()); f.write(reg.tobytes()); f.write(fib8.tobytes())
     import os; print(sx, len(pos), len(idx), os.path.getsize(out)//1024,'KB')
 exportar('F','/home/claude/corpo3d/corpo-f.bin'); exportar('M','/home/claude/corpo3d/corpo-m.bin')
