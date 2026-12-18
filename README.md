@@ -52,7 +52,7 @@ Banco de dados (Firebase) com login, para cada aluna usar no próprio celular e 
 ## Músculos 3D
 Página `musculos3d.html` (botão **🧬 Ver músculos em 3D** na tela de aparelhos): 151 músculos reais em 3D com esqueleto, que giram, dão zoom e acendem ao toque; o botão **Ver aparelhos** volta para o app filtrando pelo músculo.
 - Modelo adaptado do **Z-Anatomy** (CC BY-SA 4.0), baseado em **BodyParts3D** (CC BY-SA 2.1 JP). Por isso o projeto inteiro está sob **CC BY-SA 4.0** — ver `LICENSE.md`.
-- Gerado com os scripts `ferramentas/z-anatomy-*.py` (Blender). Arquivo `modelos/musculos.glb`: ~4 MB, ~205 mil triângulos, compressão Draco.
+- Gerado com os scripts `ferramentas/z-anatomy-*.py` (Blender). Arquivo `modelos/musculos.glb`: ~740 KB (Draco, via gltf-transform), ~204 mil triângulos, um objeto por músculo (76) com tons alternados e nome em português ao tocar.
 - O atlas só existe em corpo masculino.
 
 | Glúteo | Quadríceps |

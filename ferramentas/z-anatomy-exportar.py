@@ -7,15 +7,22 @@ def assar(o):
     e=o.evaluated_get(dg); m=bpy.data.meshes.new_from_object(e); m.transform(o.matrix_world); return m
 for o in list(sc.objects):
     if o.type!='MESH': continue
+    if 'region' in o.name.lower() or 'fascia' in o.name.lower(): continue
     g=mapa.get(o.name,'ossos')
-    grupos.setdefault(g,[]).append(assar(o))
+    chave = g if g=='ossos' else (g, o.name[:-2])
+    grupos.setdefault(chave,[]).append(assar(o))
+nomes={}
+ordem=sorted(grupos.keys(), key=lambda k: (k if isinstance(k,str) else k[0]+'|'+k[1]))
 # junta por grupo e reduz
 novos=[]
-for g,ms in grupos.items():
-    bm=bmesh.new()
+for i,k in enumerate(ordem):
+    ms=grupos[k]; bm=bmesh.new()
     for m in ms: bm.from_mesh(m)
-    me=bpy.data.meshes.new(g); bm.to_mesh(me); bm.free()
-    ob=bpy.data.objects.new(g,me); novos.append(ob)
+    nm = 'ossos' if k=='ossos' else f'{k[0]}__{i:03d}'
+    if k!='ossos': nomes[nm]=k[1]
+    me=bpy.data.meshes.new(nm); bm.to_mesh(me); bm.free()
+    ob=bpy.data.objects.new(nm,me); novos.append(ob)
+json.dump(nomes,open('/home/claude/za/nomes_musculos.json','w'),ensure_ascii=False,indent=0)
 for o in list(bpy.data.objects):
     if o not in novos: bpy.data.objects.remove(o, do_unlink=True)
 for ob in novos: sc.collection.objects.link(ob)

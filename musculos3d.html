@@ -30,6 +30,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const MUSC = {peito:'Peitoral', ombro:'Ombros (deltoide)', biceps:'Bíceps', triceps:'Tríceps', antebraco:'Antebraço', abdomen:'Abdômen', obliquos:'Oblíquos', quadriceps:'Quadríceps', adutores:'Adutores', tibial:'Canela (tibial)', panturrilha:'Panturrilha', trapezio:'Trapézio', dorsais:'Dorsais (costas)', lombar:'Lombar', gluteos:'Glúteo máximo', gluteo_medio:'Glúteo médio (lateral)', posteriores:'Posteriores de coxa'};
+const NOME={"abdomen__000": "Piramidal", "abdomen__001": "Reto abdominal", "adutores__002": "Adutor curto", "adutores__003": "Adutor longo", "adutores__004": "Adutor magno", "adutores__005": "Grácil", "adutores__006": "Pectíneo", "antebraco__007": "Abdutor longo do polegar", "antebraco__008": "Braquiorradial", "antebraco__009": "Extensor radial curto do carpo", "antebraco__010": "Extensor radial longo do carpo", "antebraco__011": "Extensor do dedo mínimo", "antebraco__012": "Extensor curto do polegar", "antebraco__013": "Extensor longo do polegar", "antebraco__014": "Flexor radial do carpo", "antebraco__015": "Palmar longo", "biceps__016": "Braquial", "biceps__017": "Coracobraquial", "biceps__018": "Bíceps (cabeça longa)", "biceps__019": "Bíceps (cabeça curta)", "dorsais__020": "Infraespinal", "dorsais__021": "Latíssimo do dorso (dorsal)", "dorsais__022": "Redondo maior", "dorsais__023": "Redondo menor", "gluteo_medio__024": "Glúteo médio", "gluteos__025": "Glúteo máximo", "lombar__026": "Iliocostal do pescoço", "lombar__027": "Iliocostal lombar", "lombar__028": "Iliocostal torácico", "lombar__029": "Longuíssimo do tórax", "lombar__030": "Espinal do tórax", "obliquos__031": "Oblíquo externo", "obliquos__032": "Oblíquo interno", "ombro__033": "Deltoide lateral", "ombro__034": "Deltoide anterior", "ombro__035": "Deltoide posterior", "outros__037": "Plantar", "outros__038": "Platisma", "outros__039": "Sartório", "outros__040": "Serrátil anterior", "outros__041": "Esplênio da cabeça", "outros__042": "Esternocleidomastoideo", "outros__043": "Supraespinal", "outros__044": "Temporal", "panturrilha__045": "Gastrocnêmio (cabeça lateral)", "panturrilha__046": "Gastrocnêmio (cabeça medial)", "panturrilha__047": "Sóleo", "peito__048": "Peitoral maior (parte abdominal)", "peito__049": "Peitoral maior (parte superior)", "peito__050": "Peitoral maior (parte média)", "posteriores__051": "Bíceps femoral (cabeça longa)", "posteriores__052": "Semimembranáceo", "posteriores__053": "Semitendíneo", "posteriores__054": "Bíceps femoral (cabeça curta)", "quadriceps__055": "Reto femoral", "quadriceps__056": "Vasto intermédio", "quadriceps__057": "Vasto lateral", "quadriceps__058": "Vasto medial", "tibial__059": "Extensor longo dos dedos", "tibial__060": "Extensor longo do hálux", "tibial__061": "Fibular curto", "tibial__062": "Fibular longo", "tibial__063": "Tibial anterior", "trapezio__064": "Trapézio inferior", "trapezio__065": "Trapézio superior", "trapezio__066": "Levantador da escápula", "trapezio__067": "Romboide maior", "trapezio__068": "Romboide menor", "trapezio__069": "Trapézio médio", "triceps__070": "Ancôneo", "triceps__071": "Tríceps (cabeça lateral)", "triceps__072": "Tríceps (cabeça longa)", "triceps__073": "Tríceps (cabeça medial)"};
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2)); R.outputColorSpace=THREE.SRGBColorSpace; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
@@ -41,18 +42,22 @@ const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(1.2,2.2,2.4
 const rim=new THREE.DirectionalLight(0xffe2e8,1.4); rim.position.set(-2,1.6,-2.4); scene.add(rim);
 const fill=new THREE.DirectionalLight(0xffffff,.6); fill.position.set(-2,.4,1.8); scene.add(fill);
 const mMusc=()=>new THREE.MeshPhysicalMaterial({color:0xb3262f,roughness:.42,clearcoat:.35,clearcoatRoughness:.4,sheen:.4,sheenColor:new THREE.Color(0xff8a8a)});
+// tons alternados para separar músculos vizinhos do mesmo grupo
+const TONS={norm:[0xb3262f,0x6e121b,0xd9505a,0x8c1c26,0xe8747c], sel:[0xff2440,0xb80d29,0xff7488,0xe0183a], apag:[0xe2cdd0,0xcdb2b6,0xd8bfc2]};
 const mOsso=new THREE.MeshStandardMaterial({color:0xefe6d8,roughness:.7});
 const mOutro=new THREE.MeshPhysicalMaterial({color:0xa8323a,roughness:.5,clearcoat:.2});
-const C={norm:new THREE.Color(0xb3262f), apag:new THREE.Color(0xd9c2c5), sel:new THREE.Color(0xff1f3d)};
-let modelo, alvo=new THREE.Vector3(), dist=3, sel=null, girar=false; const grupos={};
+let modelo, alvo=new THREE.Vector3(), dist=3, sel=null, girar=false; const grupos={}, partes=[];
 const draco=new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
 const ld=new GLTFLoader(); ld.setDRACOLoader(draco);
 ld.load('modelos/musculos.glb', g=>{
   modelo=g.scene;
   modelo.traverse(o=>{ if(!o.isMesh) return; const id=o.name;
-    if(id==='ossos'){ o.material=mOsso; } else if(MUSC[id]){ o.material=mMusc(); o.userData.id=id; grupos[id]=o; } else { o.material=mOutro; }
+    const g = id.split('__')[0];
+    if(id==='ossos'){ o.material=mOsso; }
+    else { o.material=mMusc(); o.userData.id = MUSC[g] ? g : null; o.userData.nome = NOME[id]||''; (grupos[g] ||= []).push(o); partes.push(o); }
   });
-  scene.add(modelo);
+  for(const lst of Object.values(grupos)) lst.forEach((o,i)=>o.userData.k=i);
+  pintar(); scene.add(modelo);
   const bb=new THREE.Box3().setFromObject(modelo), sz=bb.getSize(new THREE.Vector3()); bb.getCenter(alvo);
   dist = sz.y/ (2*Math.tan(cam.fov*Math.PI/360)) * 1.5; alvo.y -= sz.y*0.06;
   ctl.target.copy(alvo); ctl.minDistance=dist*.25; ctl.maxDistance=dist*1.6; vista(0);
@@ -61,11 +66,13 @@ ld.load('modelos/musculos.glb', g=>{
   document.getElementById('load').style.display='none'; window.__pronto=true;
 }, e=>{ if(e.total) document.getElementById('pct').textContent=Math.round(e.loaded/e.total*100)+'%'; }, err=>{ document.getElementById('load').textContent='Erro ao carregar o modelo'; console.error(err); });
 function vista(a){ cam.position.set(alvo.x+Math.sin(a)*dist, alvo.y+dist*.05, alvo.z+Math.cos(a)*dist); ctl.update(); }
-function destacar(id){
-  sel=id;
-  for(const [k,o] of Object.entries(grupos)){ const on=k===id; o.material.color.copy(id?(on?C.sel:C.apag):C.norm); o.material.emissive.set(on?0x400008:0x000000); }
-  mOutro.color.set(id?0xdcc7ca:0xa8323a);
-  document.getElementById('nome').innerHTML = id?`Músculo: <b>${MUSC[id]}</b>`:'Nenhum músculo selecionado';
+function pintar(){
+  for(const o of partes){ const on = sel && o.userData.id===sel; const t = sel ? (on?TONS.sel:TONS.apag) : TONS.norm;
+    o.material.color.setHex(t[o.userData.k % t.length]); o.material.emissive.setHex(on?0x30000a:0x000000); }
+}
+function destacar(id, parte){
+  sel=id; pintar();
+  document.getElementById('nome').innerHTML = id?`<b>${MUSC[id]}</b>${parte?`<div style="font-weight:400;font-size:.8rem;color:#716c88">Você tocou: ${parte}</div>`:''}`:(parte?`<span style="font-weight:400">${parte}</span>`:'Nenhum músculo selecionado');
   const v=document.getElementById('ver'); v.style.display=id?'inline-block':'none'; if(id) v.href='index.html#musc='+id;
 }
 const ray=new THREE.Raycaster(), pt=new THREE.Vector2(); let down=null;
@@ -73,7 +80,8 @@ cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]; girar=false;})
 cv.addEventListener('pointerup',e=>{ if(!down||!modelo||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return;
   const r=cv.getBoundingClientRect(); pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(pt,cam); const h=ray.intersectObject(modelo,true).find(x=>x.object.visible);
-  const id=h&&h.object.userData.id; destacar(id&&id!==sel?id:null); });
+  const id=h&&h.object.userData.id, parte=h&&h.object.userData.nome;
+  if(id && id===sel) destacar(null); else destacar(id||null, parte); });
 const on=(ids,a)=>ids.forEach(i=>document.getElementById(i).classList.toggle('on',i===a));
 const bt=(id,f)=>document.getElementById(id).onclick=f;
 bt('bFr',()=>{on(['bFr','bCo','bLa','bGi'],'bFr');girar=false;vista(0)});
