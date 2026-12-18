@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parreira Fit · Músculos 3D</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#efeaf5 70%);font-family:Poppins,system-ui,sans-serif;color:#1e1b2e;overflow:hidden;height:100vh}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.top{position:fixed;top:10px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px;pointer-events:none}
+.seg{pointer-events:auto;display:flex;background:#fff;border:1.5px solid #ece8f4;border-radius:14px;padding:4px;gap:4px;box-shadow:0 6px 20px rgba(60,30,90,.08)}
+.seg button{border:none;background:transparent;padding:6px 12px;border-radius:10px;font-weight:600;color:#716c88;cursor:pointer;font:inherit;font-size:.85rem}
+.seg button.on{background:linear-gradient(135deg,#ff5577,#ff8a5b);color:#fff}
+#info{position:fixed;left:12px;right:12px;bottom:14px;max-width:520px;margin:0 auto;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 8px 28px rgba(60,30,90,.12);font-size:.9rem}
+#info b{color:#e11d48}.hint{color:#716c88;font-size:.78rem}
+.cred{font-size:.66rem;color:#9a95b0;margin-top:6px}
+.cred a{color:#9a95b0}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#716c88;flex-direction:column;gap:8px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas><div id="load"><div>Carregando músculos 3D…</div><div id="pct" class="hint"></div></div>
+<div class="top"><div class="seg"><button onclick="location.href='index.html#aparelhos'">← App</button></div>
+  <div class="seg"><button id="bFr" class="on">Frente</button><button id="bCo">Costas</button><button id="bLa">Lado</button><button id="bGi">Girar</button></div>
+  <div class="seg"><button id="bOs" class="on">Ossos</button></div>
+</div>
+<div id="info"><div class="hint">Arraste para girar · pinça para zoom · toque num músculo</div>
+<div class="row" style="display:flex;align-items:center;gap:8px;margin-top:4px"><div id="nome" style="flex:1;font-weight:600">Nenhum músculo selecionado</div><a id="ver" style="display:none;background:linear-gradient(135deg,#ff5577,#ff8a5b);color:#fff;text-decoration:none;padding:8px 12px;border-radius:12px;font-weight:600;font-size:.82rem;white-space:nowrap">Ver aparelhos →</a></div>
+<div class="cred">Modelo 3D: <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0), baseado em BodyParts3D © The Database Center for Life Science (CC BY-SA 2.1 JP). Adaptado pelo Parreira Fit.</div></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const MUSC = {peito:'Peitoral', ombro:'Ombros (deltoide)', biceps:'Bíceps', triceps:'Tríceps', antebraco:'Antebraço', abdomen:'Abdômen', obliquos:'Oblíquos', quadriceps:'Quadríceps', adutores:'Adutores', tibial:'Canela (tibial)', panturrilha:'Panturrilha', trapezio:'Trapézio', dorsais:'Dorsais (costas)', lombar:'Lombar', gluteos:'Glúteo máximo', gluteo_medio:'Glúteo médio (lateral)', posteriores:'Posteriores de coxa'};
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2)); R.outputColorSpace=THREE.SRGBColorSpace; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(28,1,.01,50);
+const ctl=new OrbitControls(cam,cv); ctl.enablePan=false; ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xc9b8c4,.9));
+const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(1.2,2.2,2.4); scene.add(key);
+const rim=new THREE.DirectionalLight(0xffe2e8,1.4); rim.position.set(-2,1.6,-2.4); scene.add(rim);
+const fill=new THREE.DirectionalLight(0xffffff,.6); fill.position.set(-2,.4,1.8); scene.add(fill);
+const mMusc=()=>new THREE.MeshPhysicalMaterial({color:0xb3262f,roughness:.42,clearcoat:.35,clearcoatRoughness:.4,sheen:.4,sheenColor:new THREE.Color(0xff8a8a)});
+const mOsso=new THREE.MeshStandardMaterial({color:0xefe6d8,roughness:.7});
+const mOutro=new THREE.MeshPhysicalMaterial({color:0xa8323a,roughness:.5,clearcoat:.2});
+const C={norm:new THREE.Color(0xb3262f), apag:new THREE.Color(0xd9c2c5), sel:new THREE.Color(0xff1f3d)};
+let modelo, alvo=new THREE.Vector3(), dist=3, sel=null, girar=false; const grupos={};
+const draco=new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+const ld=new GLTFLoader(); ld.setDRACOLoader(draco);
+ld.load('modelos/musculos.glb', g=>{
+  modelo=g.scene;
+  modelo.traverse(o=>{ if(!o.isMesh) return; const id=o.name;
+    if(id==='ossos'){ o.material=mOsso; } else if(MUSC[id]){ o.material=mMusc(); o.userData.id=id; grupos[id]=o; } else { o.material=mOutro; }
+  });
+  scene.add(modelo);
+  const bb=new THREE.Box3().setFromObject(modelo), sz=bb.getSize(new THREE.Vector3()); bb.getCenter(alvo);
+  dist = sz.y/ (2*Math.tan(cam.fov*Math.PI/360)) * 1.5; alvo.y -= sz.y*0.06;
+  ctl.target.copy(alvo); ctl.minDistance=dist*.25; ctl.maxDistance=dist*1.6; vista(0);
+  const chao=new THREE.Mesh(new THREE.CircleGeometry(sz.x*.6,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.06}));
+  chao.rotation.x=-Math.PI/2; chao.position.set(alvo.x,bb.min.y+.002,alvo.z); scene.add(chao);
+  document.getElementById('load').style.display='none'; window.__pronto=true;
+}, e=>{ if(e.total) document.getElementById('pct').textContent=Math.round(e.loaded/e.total*100)+'%'; }, err=>{ document.getElementById('load').textContent='Erro ao carregar o modelo'; console.error(err); });
+function vista(a){ cam.position.set(alvo.x+Math.sin(a)*dist, alvo.y+dist*.05, alvo.z+Math.cos(a)*dist); ctl.update(); }
+function destacar(id){
+  sel=id;
+  for(const [k,o] of Object.entries(grupos)){ const on=k===id; o.material.color.copy(id?(on?C.sel:C.apag):C.norm); o.material.emissive.set(on?0x400008:0x000000); }
+  mOutro.color.set(id?0xdcc7ca:0xa8323a);
+  document.getElementById('nome').innerHTML = id?`Músculo: <b>${MUSC[id]}</b>`:'Nenhum músculo selecionado';
+  const v=document.getElementById('ver'); v.style.display=id?'inline-block':'none'; if(id) v.href='index.html#musc='+id;
+}
+const ray=new THREE.Raycaster(), pt=new THREE.Vector2(); let down=null;
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]; girar=false;});
+cv.addEventListener('pointerup',e=>{ if(!down||!modelo||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return;
+  const r=cv.getBoundingClientRect(); pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(pt,cam); const h=ray.intersectObject(modelo,true).find(x=>x.object.visible);
+  const id=h&&h.object.userData.id; destacar(id&&id!==sel?id:null); });
+const on=(ids,a)=>ids.forEach(i=>document.getElementById(i).classList.toggle('on',i===a));
+const bt=(id,f)=>document.getElementById(id).onclick=f;
+bt('bFr',()=>{on(['bFr','bCo','bLa','bGi'],'bFr');girar=false;vista(0)});
+bt('bCo',()=>{on(['bFr','bCo','bLa','bGi'],'bCo');girar=false;vista(Math.PI)});
+bt('bLa',()=>{on(['bFr','bCo','bLa','bGi'],'bLa');girar=false;vista(Math.PI/2)});
+bt('bGi',()=>{on(['bFr','bCo','bLa','bGi'],'bGi');girar=!girar});
+bt('bOs',()=>{ const b=document.getElementById('bOs'); b.classList.toggle('on'); modelo&&modelo.traverse(o=>{ if(o.isMesh&&o.name==='ossos') o.visible=b.classList.contains('on'); }); });
+window.__destacar=destacar; window.__vista=vista;
+function tam(){ R.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize',tam); tam();
+(function loop(){ requestAnimationFrame(loop); if(girar){ const a=.006,x=cam.position.x-alvo.x,z=cam.position.z-alvo.z; cam.position.x=alvo.x+x*Math.cos(a)-z*Math.sin(a); cam.position.z=alvo.z+x*Math.sin(a)+z*Math.cos(a);} ctl.update(); R.render(scene,cam); })();
+</script></body></html>

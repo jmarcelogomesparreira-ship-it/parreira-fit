@@ -49,6 +49,16 @@ Banco de dados (Firebase) com login, para cada aluna usar no próprio celular e 
 
 > Conteúdo educativo. Não substitui avaliação de profissional de Educação Física (CREF), nutricionista ou médico.
 
+## Músculos 3D
+Página `musculos3d.html` (botão **🧬 Ver músculos em 3D** na tela de aparelhos): 151 músculos reais em 3D com esqueleto, que giram, dão zoom e acendem ao toque; o botão **Ver aparelhos** volta para o app filtrando pelo músculo.
+- Modelo adaptado do **Z-Anatomy** (CC BY-SA 4.0), baseado em **BodyParts3D** (CC BY-SA 2.1 JP). Por isso o projeto inteiro está sob **CC BY-SA 4.0** — ver `LICENSE.md`.
+- Gerado com os scripts `ferramentas/z-anatomy-*.py` (Blender). Arquivo `modelos/musculos.glb`: ~4 MB, ~205 mil triângulos, compressão Draco.
+- O atlas só existe em corpo masculino.
+
+| Glúteo | Quadríceps |
+|---|---|
+| ![Glúteo](prints/musculos3d-gluteo.png) | ![Quadríceps](prints/musculos3d-quadriceps.png) |
+
 ## Corpo 3D (em teste)
 Página de teste: `corpo3d.html`. Corpo humano 3D feminino e masculino que gira com o dedo, dá zoom e acende o músculo tocado.
 - Corpos gerados a partir do **MakeHuman** (malha base e alvos sob **CC0 / domínio público**): livre para qualquer uso, inclusive comercial, sem obrigação de abrir código.
