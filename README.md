@@ -8,9 +8,9 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 |---|---|---|
 | ![Início](prints/inicio.png) | ![Progresso](prints/progresso.png) | ![Aparelhos](prints/aparelhos.png) |
 
-| Refeição com foto + IA | Relatório para a nutri |
-|---|---|
-| ![Refeição](prints/refeicao-ia.png) | ![Relatório](prints/relatorio-nutri.png) |
+| Mapa de músculos | Refeição com foto + IA | Relatório para a nutri |
+|---|---|---|
+| ![Mapa](prints/mapa-musculos.png) | ![Refeição](prints/refeicao-ia.png) | ![Relatório](prints/relatorio-nutri.png) |
 
 | Painel do treinador | Tema neon |
 |---|---|
@@ -25,6 +25,7 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 - **Roupa**: número e letra pela tabela média brasileira (cintura e quadril) e previsão do próximo número pelo ritmo das medidas (ou pelo plano de calorias, quando ainda há poucas medições).
 - **Progresso**: gráficos de peso e medidas, água/calorias dos últimos 14 dias, histórico.
 - **17 medalhas** (água, proteína, calorias, treinos, sequência, quilos, cintura, desceu um número).
+- **Mapa do corpo interativo** (desenho próprio, sem direitos de terceiros): toque no músculo e veja os aparelhos que trabalham ele; cada aparelho mostra os músculos principais e os que ajudam, de frente e de costas.
 - **Guia de aparelhos com foto e vídeo**: cartões com a foto do aparelho e o vídeo do treinador (YouTube, Instagram ou TikTok) tocando dentro do app, mais como fazer, ajuste, erros comuns e dica. No modo treinador dá para tirar a foto, colar o link do vídeo e criar aparelhos novos.
 - **Painel do treinador**: quem está em dia, quem sumiu, evolução de cada aluna, recado que aparece na tela dela.
 - Tema claro e tema neon; backup em arquivo.

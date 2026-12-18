@@ -14,13 +14,13 @@
   --bg:#f6f4fa;--card:#ffffff;--ink:#1e1b2e;--muted:#716c88;--line:#ece8f4;
   --p:#ff5577;--p2:#ff8a5b;--a:#10b3a3;--warn:#f59e0b;--ok:#16a34a;--bad:#e11d48;
   --grad:linear-gradient(135deg,#ff5577,#ff8a5b);
-  --soft:#fff0f3;--shadow:0 8px 28px rgba(60,30,90,.08);--glow:none;--mc:#f59e0b;--mp:#ff5577;--mg:#7c5cff;
+  --soft:#fff0f3;--shadow:0 8px 28px rgba(60,30,90,.08);--glow:none;--body:#e4dfee;--musc:#cdc4de;--sP1:#ff7a93;--sP2:#e8325a;--sS1:#ffc9d3;--sS2:#ffa3b5;--mc:#f59e0b;--mp:#ff5577;--mg:#7c5cff;
 }
 [data-theme="neon"]{
   --bg:#0a0a13;--card:#14141f;--ink:#f3f1ff;--muted:#9b97b9;--line:#262638;
   --p:#ff2d95;--p2:#8b5cf6;--a:#22e6c8;--warn:#fbbf24;--ok:#4ade80;--bad:#fb7185;
   --grad:linear-gradient(135deg,#ff2d95,#8b5cf6);
-  --soft:#24122a;--shadow:0 0 0 1px #262638;--glow:0 0 18px rgba(255,45,149,.35);--mc:#fbbf24;--mp:#ff2d95;--mg:#a78bfa;
+  --soft:#24122a;--shadow:0 0 0 1px #262638;--glow:0 0 18px rgba(255,45,149,.35);--body:#1d1d2c;--musc:#2e2e45;--sP1:#ff5cb0;--sP2:#ff2d95;--sS1:#6b2a55;--sS2:#8a2f6b;--mc:#fbbf24;--mp:#ff2d95;--mg:#a78bfa;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45}
@@ -99,6 +99,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--p)}
 .apcard .ph{position:relative;aspect-ratio:4/3;background:var(--soft)}
 .apcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .noph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--grad)}
+.nophc{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--soft),var(--card));padding:8px 0}
+.nophc .corpo{height:100%}
+.corpo{display:block;max-width:100%}
+.bz{fill:var(--body)}.mz{fill:var(--musc);stroke:var(--card);stroke-width:1.3;stroke-linejoin:round;transition:fill .2s}
+.mz.p{fill:url(#gP)}.mz.s{fill:url(#gS)}.ln{stroke:var(--card);stroke-width:1.2;fill:none;opacity:.9}
+.rt{font-size:13px;fill:var(--muted);text-anchor:middle;font-weight:600;font-family:Poppins,sans-serif}
+[data-theme="neon"] .mz.p{filter:drop-shadow(0 0 4px var(--p))}
+.mapa .corpo{height:300px;margin:0 auto}
+.legenda{display:flex;gap:14px;justify-content:center;font-size:.76rem;color:var(--muted);margin-top:6px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .noph svg{width:46%;height:46%;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
 .apcard .play{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem;backdrop-filter:blur(4px)}
 .apcard .gtag{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.9);color:#1e1b2e;font-size:.66rem;font-weight:600;padding:3px 8px;border-radius:99px}
@@ -136,6 +146,7 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sP1)"/><stop offset="1" style="stop-color:var(--sP2)"/></linearGradient><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sS1)"/><stop offset="1" style="stop-color:var(--sS2)"/></linearGradient></defs></svg>
 <div id="root" class="app"></div>
 <nav class="nav" id="nav" style="display:none"><div class="in" id="navin"></div></nav>
 <div class="modal" id="modal" onclick="if(event.target===this)fecharModal()"><div class="sheet" id="sheet"></div></div>
@@ -353,61 +364,61 @@ const ICO = {
   abd:'<svg viewBox="0 0 32 32"><rect x="10" y="5" width="12" height="22" rx="4"/><path d="M10 12h12M10 19h12M16 5v22"/></svg>'
 };
 const APARELHOS = [
-  {nome:'Leg press 45°', g:'Pernas', ic:'perna', mus:'Quadríceps, glúteos e posteriores',
+  {nome:'Leg press 45°', m:{p:['quadriceps','gluteos'],s:['posteriores','adutores']}, g:'Pernas', ic:'perna', mus:'Quadríceps, glúteos e posteriores',
    passos:['Sente com as costas e o quadril bem encostados no banco.','Pés na plataforma, na largura do quadril.','Destrave e desça controlando até os joelhos formarem uns 90°.','Empurre a plataforma sem travar os joelhos lá em cima.'],
    ajuste:'Ajuste o encosto para o quadril não sair do banco quando descer.', erros:['Tirar o quadril do banco na descida','Travar o joelho no fim','Joelhos caindo para dentro'], dica:'Pés mais altos puxam mais glúteo; pés mais baixos, mais quadríceps.'},
-  {nome:'Cadeira extensora', g:'Pernas', ic:'perna', mus:'Quadríceps (frente da coxa)',
+  {nome:'Cadeira extensora', m:{p:['quadriceps'],s:[]}, g:'Pernas', ic:'perna', mus:'Quadríceps (frente da coxa)',
    passos:['Encoste bem as costas e segure as alças.','O rolo fica logo acima do tornozelo.','Estique as pernas até quase travar e segure 1 segundo.','Volte devagar.'],
    ajuste:'O eixo do aparelho tem que ficar alinhado com o joelho.', erros:['Dar tranco para subir','Descer rápido deixando o peso bater'], dica:'Segurar 1 segundo lá em cima aumenta muito o esforço sem precisar de mais peso.'},
-  {nome:'Cadeira / mesa flexora', g:'Pernas', ic:'perna', mus:'Posteriores de coxa',
+  {nome:'Cadeira / mesa flexora', m:{p:['posteriores'],s:['panturrilha']}, g:'Pernas', ic:'perna', mus:'Posteriores de coxa',
    passos:['Joelho alinhado ao eixo do aparelho.','O rolo fica acima do calcanhar.','Puxe o rolo em direção ao glúteo.','Volte controlando.'],
    ajuste:'Ajuste o rolo de cima (na cadeira) para prender bem a coxa.', erros:['Levantar o quadril do banco','Movimento curto'], dica:'Pense em puxar com o calcanhar.'},
-  {nome:'Cadeira abdutora', g:'Glúteos', ic:'gluteo', mus:'Glúteo médio (lateral do quadril)',
+  {nome:'Cadeira abdutora', m:{p:['gluteo_medio'],s:['gluteos']}, g:'Glúteos', ic:'gluteo', mus:'Glúteo médio (lateral do quadril)',
    passos:['Sente com as costas apoiadas e as pernas encostadas nas almofadas.','Abra as pernas empurrando para fora.','Volte devagar sem deixar as placas baterem.'],
    ajuste:'Comece com a abertura mais fechada.', erros:['Balançar o tronco para ajudar','Soltar o peso na volta'], dica:'Inclinar o tronco um pouco para frente pega mais o glúteo.'},
-  {nome:'Cadeira adutora', g:'Pernas', ic:'perna', mus:'Adutores (parte interna da coxa)',
+  {nome:'Cadeira adutora', m:{p:['adutores'],s:[]}, g:'Pernas', ic:'perna', mus:'Adutores (parte interna da coxa)',
    passos:['Sente com as pernas abertas nas almofadas.','Feche as pernas apertando.','Volte controlando até a abertura inicial.'],
    ajuste:'Não comece com uma abertura que incomode a virilha.', erros:['Abertura exagerada','Tranco no começo'], dica:'Movimento lento e controlado do começo ao fim.'},
-  {nome:'Glúteo na polia / máquina (coice)', g:'Glúteos', ic:'gluteo', mus:'Glúteo máximo',
+  {nome:'Glúteo na polia / máquina (coice)', m:{p:['gluteos'],s:['posteriores','gluteo_medio']}, g:'Glúteos', ic:'gluteo', mus:'Glúteo máximo',
    passos:['Apoie bem as mãos e mantenha a barriga firme.','Empurre a perna para trás e para cima.','Aperte o glúteo no final.','Volte sem encostar o pé no chão.'],
    ajuste:'Na polia, prenda a tornozeleira e fique a um passo do aparelho.', erros:['Arquear a lombar para subir mais','Girar o quadril'], dica:'Subir menos com o quadril reto vale mais do que subir muito arqueando a coluna.'},
-  {nome:'Elevação pélvica (hip thrust)', g:'Glúteos', ic:'gluteo', mus:'Glúteo máximo e posteriores',
+  {nome:'Elevação pélvica (hip thrust)', m:{p:['gluteos'],s:['posteriores']}, g:'Glúteos', ic:'gluteo', mus:'Glúteo máximo e posteriores',
    passos:['Costas apoiadas no banco na altura das escápulas.','Barra ou peso em cima do quadril (use proteção).','Suba o quadril até o corpo ficar reto, do joelho ao ombro.','Aperte o glúteo e desça.'],
    ajuste:'Pés afastados na largura do quadril, canela vertical lá em cima.', erros:['Empurrar com a lombar','Queixo pra cima'], dica:'Olhe para frente (queixo levemente para baixo) para não arquear as costas.'},
-  {nome:'Panturrilha (sentada ou em pé)', g:'Pernas', ic:'perna', mus:'Panturrilhas',
+  {nome:'Panturrilha (sentada ou em pé)', m:{p:['panturrilha'],s:[]}, g:'Pernas', ic:'perna', mus:'Panturrilhas',
    passos:['Ponta dos pés na plataforma, calcanhar livre.','Desça o calcanhar alongando.','Suba na ponta dos pés o máximo que der.'],
    ajuste:'Na sentada, a almofada fica em cima da coxa, perto do joelho.', erros:['Movimento curto e rápido'], dica:'Pausa de 1 segundo embaixo e em cima.'},
-  {nome:'Puxada frontal (pulley)', g:'Costas', ic:'costas', mus:'Dorsais, bíceps',
+  {nome:'Puxada frontal (pulley)', m:{p:['dorsais'],s:['biceps','trapezio','ombro']}, g:'Costas', ic:'costas', mus:'Dorsais, bíceps',
    passos:['Prenda as coxas embaixo do rolo.','Segure a barra um pouco mais aberta que os ombros.','Puxe a barra até a parte de cima do peito, peito para frente.','Volte esticando os braços devagar.'],
    ajuste:'O rolo tem que travar a coxa para você não subir junto.', erros:['Puxar atrás da nuca','Jogar o corpo muito pra trás'], dica:'Pense em levar os cotovelos para baixo e para trás, não em puxar com a mão.'},
-  {nome:'Remada sentada', g:'Costas', ic:'costas', mus:'Costas (meio), bíceps',
+  {nome:'Remada sentada', m:{p:['dorsais','trapezio'],s:['biceps','ombro']}, g:'Costas', ic:'costas', mus:'Costas (meio), bíceps',
    passos:['Sente com o peito apoiado (ou coluna reta) e pés firmes.','Puxe a pegada em direção à barriga.','Junte as escápulas no final.','Volte esticando os braços.'],
    ajuste:'Ajuste o banco para a pegada ficar na altura do peito.', erros:['Balançar o tronco','Subir os ombros'], dica:'Ombros longe da orelha o tempo todo.'},
-  {nome:'Supino máquina / chest press', g:'Peito', ic:'peito', mus:'Peitoral, ombro (frente) e tríceps',
+  {nome:'Supino máquina / chest press', m:{p:['peito'],s:['ombro','triceps']}, g:'Peito', ic:'peito', mus:'Peitoral, ombro (frente) e tríceps',
    passos:['Costas encostadas, pegada na altura do meio do peito.','Empurre para frente sem travar os cotovelos.','Volte devagar até sentir o peito alongar.'],
    ajuste:'Regule o banco para as alças ficarem na linha do peito, não do pescoço.', erros:['Cotovelos muito abertos (90°)','Tirar as costas do encosto'], dica:'Cotovelos um pouco para baixo, uns 45° do corpo, protegem o ombro.'},
-  {nome:'Voador (peck deck)', g:'Peito', ic:'peito', mus:'Peitoral',
+  {nome:'Voador (peck deck)', m:{p:['peito'],s:['ombro']}, g:'Peito', ic:'peito', mus:'Peitoral',
    passos:['Costas encostadas, braços abertos na altura do peito.','Feche os braços à frente, como num abraço.','Volte abrindo devagar.'],
    ajuste:'Alças na altura do ombro ou um pouco abaixo.', erros:['Abrir demais e forçar o ombro','Usar o embalo'], dica:'Cotovelos levemente dobrados o tempo inteiro.'},
-  {nome:'Desenvolvimento máquina', g:'Ombros', ic:'ombro', mus:'Ombros e tríceps',
+  {nome:'Desenvolvimento máquina', m:{p:['ombro'],s:['triceps','trapezio']}, g:'Ombros', ic:'ombro', mus:'Ombros e tríceps',
    passos:['Costas apoiadas, pegada na altura dos ombros.','Empurre para cima sem travar os cotovelos.','Desça até a altura do queixo.'],
    ajuste:'Banco numa altura em que as alças comecem na linha do ombro.', erros:['Arquear muito a lombar','Descer demais'], dica:'Barriga firme para a coluna não arquear.'},
-  {nome:'Elevação lateral (halter ou máquina)', g:'Ombros', ic:'ombro', mus:'Deltoide lateral',
+  {nome:'Elevação lateral (halter ou máquina)', m:{p:['ombro'],s:['trapezio']}, g:'Ombros', ic:'ombro', mus:'Deltoide lateral',
    passos:['Em pé, braços ao lado do corpo, cotovelos levemente dobrados.','Suba os braços para os lados até a altura dos ombros.','Desça devagar.'],
    ajuste:'Comece leve: é um músculo pequeno.', erros:['Subir acima do ombro com tranco','Encolher os ombros'], dica:'Pense em empurrar o peso para longe, para os lados.'},
-  {nome:'Rosca direta (bíceps)', g:'Braços', ic:'braco', mus:'Bíceps',
+  {nome:'Rosca direta (bíceps)', m:{p:['biceps'],s:['antebraco']}, g:'Braços', ic:'braco', mus:'Bíceps',
    passos:['Em pé, cotovelos colados ao lado do corpo.','Dobre os braços trazendo o peso até o ombro.','Desça devagar até esticar.'],
    ajuste:'Pegada na largura dos ombros.', erros:['Balançar o corpo','Cotovelo indo pra frente'], dica:'A descida lenta faz tanto efeito quanto a subida.'},
-  {nome:'Tríceps na polia (corda ou barra)', g:'Braços', ic:'braco', mus:'Tríceps',
+  {nome:'Tríceps na polia (corda ou barra)', m:{p:['triceps'],s:[]}, g:'Braços', ic:'braco', mus:'Tríceps',
    passos:['De frente para a polia, cotovelos colados ao corpo.','Empurre para baixo até esticar os braços.','Volte até uns 90° sem mexer os cotovelos.'],
    ajuste:'Polia no alto. Corpo levemente inclinado para frente.', erros:['Cotovelo abrindo','Usar o peso do corpo'], dica:'Com corda, abra as mãos no final.'},
-  {nome:'Abdominal na máquina / prancha', g:'Abdômen', ic:'abd', mus:'Reto abdominal e core',
+  {nome:'Abdominal na máquina / prancha', m:{p:['abdomen'],s:['obliquos','lombar']}, g:'Abdômen', ic:'abd', mus:'Reto abdominal e core',
    passos:['Prancha: antebraços no chão, corpo reto da cabeça ao pé.','Barriga e glúteo contraídos, respirando normal.','Segure pelo tempo combinado.'],
    ajuste:'Se doer a lombar, apoie os joelhos.', erros:['Quadril caindo','Prender a respiração'], dica:'Comece com 20–30 segundos e vá aumentando.'},
-  {nome:'Esteira', g:'Cardio', ic:'cardio', mus:'Cardio: coração e pulmão, pernas',
+  {nome:'Esteira', m:{p:['quadriceps','panturrilha'],s:['gluteos','posteriores']}, g:'Cardio', ic:'cardio', mus:'Cardio: coração e pulmão, pernas',
    passos:['Suba com a esteira parada e prenda a chave de segurança.','Comece devagar e aumente aos poucos.','Use a inclinação para deixar a caminhada mais forte.'],
    ajuste:'Caminhada inclinada é ótima para quem está começando.', erros:['Segurar nos apoios o tempo todo','Começar rápido demais'], dica:'Ritmo bom é quando dá para falar, mas não dá para cantar.'},
-  {nome:'Bicicleta / elíptico', g:'Cardio', ic:'cardio', mus:'Cardio com pouco impacto nos joelhos',
+  {nome:'Bicicleta / elíptico', m:{p:['quadriceps'],s:['gluteos','posteriores','panturrilha']}, g:'Cardio', ic:'cardio', mus:'Cardio com pouco impacto nos joelhos',
    passos:['Ajuste o banco (bike) para a perna ficar quase esticada embaixo.','Comece com carga leve.','Mantenha um ritmo constante.'],
    ajuste:'Banco na altura do quadril quando você está em pé ao lado da bike.', erros:['Banco baixo demais (dói o joelho)'], dica:'Boa opção para quem tem dor no joelho ou está bem acima do peso.'},
 ];
@@ -797,6 +808,59 @@ function salvarMedida(){
 }
 function delMedida(id){ if(!confirm('Apagar essa medição?')) return; DB.delMedida(perfilAtivo().id,id); render(); }
 
+/* ---------------- MAPA DO CORPO (desenho próprio, SVG) ---------------- */
+const MUSC = {peito:'Peitoral', ombro:'Ombros (deltoide)', biceps:'Bíceps', triceps:'Tríceps', antebraco:'Antebraço', abdomen:'Abdômen', obliquos:'Oblíquos', quadriceps:'Quadríceps', adutores:'Adutores', tibial:'Canela (tibial)', panturrilha:'Panturrilha', trapezio:'Trapézio', dorsais:'Dorsais (costas)', lombar:'Lombar', gluteos:'Glúteo máximo', gluteo_medio:'Glúteo médio (lateral)', posteriores:'Posteriores de coxa'};
+// metade esquerda do corpo (x de 0 a 100); a direita é espelhada
+const SIL = 'M100,55 C95,56 93,58 92,60 C86,63 80,64 74,66 C62,68 56,78 55,92 C54,104 53,118 52,132 C50,150 48,170 47,190 C46,200 46,208 48,214 C52,220 58,220 60,214 C61,206 61,198 63,190 C66,170 70,150 72,132 C73,124 74,118 75,112 C76,130 76,146 75,160 C74,170 73,180 73,192 C71,220 70,250 71,278 C72,290 74,300 74,308 C72,330 72,352 74,374 C75,386 76,394 76,400 C74,404 70,408 70,412 C72,416 90,416 93,412 C94,406 92,398 92,390 C93,370 94,346 94,320 C94,310 95,300 96,290 C97,262 98,236 99,214 L100,212 Z';
+const FRENTE = [
+  ['trapezio','M100,58 C96,59 93,60 91,62 C86,64 82,65 78,66 C84,68 92,70 100,70 Z'],
+  ['ombro','M76,66 C64,67 57,76 56,89 C56,96 57,101 58,105 C62,96 68,88 76,83 C80,79 82,74 82,69 Z'],
+  ['peito','M99,72 C92,71 86,70 82,71 C78,77 74,86 73,96 C74,103 78,107 84,108 C90,109 96,107 99,104 Z'],
+  ['biceps','M58,107 C56,116 55,126 56,136 C58,141 63,142 67,140 C70,130 71,118 72,106 C70,99 66,96 63,97 C60,99 59,103 58,107 Z'],
+  ['antebraco','M55,142 C53,156 51,172 50,190 C50,196 53,198 57,197 C60,184 64,168 67,152 C67,146 64,142 60,142 Z'],
+  ['obliquos','M83,110 C78,114 76,124 76,136 C76,150 77,164 79,176 C82,186 87,192 90,196 C88,176 87,150 87,128 C87,120 86,114 83,110 Z'],
+  ['abdomen','M99,110 C95,110 92,110 89,111 C88,140 89,170 92,196 C95,200 97,202 99,203 Z'],
+  ['quadriceps','M77,204 C73,226 72,252 74,276 C76,288 80,296 86,298 C90,296 93,288 94,278 C96,256 96,232 95,214 C90,208 84,205 77,204 Z'],
+  ['adutores','M99,212 C97,212 96,213 95,214 C96,232 96,252 94,272 C96,268 98,250 99,236 Z'],
+  ['tibial','M78,316 C75,336 75,358 78,380 C80,388 84,390 86,388 C86,366 86,342 85,320 C83,314 80,313 78,316 Z'],
+  ['panturrilha','M86,320 C88,340 90,360 90,380 C92,372 93,350 93,330 C92,322 90,318 86,320 Z'],
+];
+const COSTAS = [
+  ['trapezio','M100,56 C96,57 93,59 91,61 C85,64 80,65 76,67 C81,72 85,78 88,86 C92,96 96,108 100,122 Z'],
+  ['ombro','M76,67 C64,67 57,76 56,89 C56,96 57,101 58,105 C62,96 68,88 76,83 C79,79 80,74 80,69 Z'],
+  ['dorsais','M80,80 C74,90 72,102 74,116 C75,130 79,142 85,151 C89,156 95,158 99,158 L99,128 C96,118 92,106 88,96 C86,89 84,84 80,80 Z'],
+  ['triceps','M58,107 C56,116 55,126 56,136 C58,141 63,142 67,140 C70,130 71,118 72,106 C70,99 66,96 63,97 C60,99 59,103 58,107 Z'],
+  ['antebraco','M55,142 C53,156 51,172 50,190 C50,196 53,198 57,197 C60,184 64,168 67,152 C67,146 64,142 60,142 Z'],
+  ['lombar','M99,160 C95,160 91,158 88,156 C87,166 87,174 88,180 C92,182 96,183 99,183 Z'],
+  ['gluteo_medio','M86,160 C80,164 76,172 75,182 C76,188 78,192 80,194 C82,186 85,180 88,178 C87,172 86,166 86,160 Z'],
+  ['gluteos','M99,184 C94,183 89,181 86,180 C80,186 76,196 77,208 C80,220 88,226 96,226 C98,226 99,225 99,224 Z'],
+  ['posteriores','M78,214 C74,234 73,256 75,278 C77,290 81,298 86,300 C91,298 94,290 95,280 C97,260 97,242 96,228 C90,228 84,224 78,214 Z'],
+  ['panturrilha','M75,306 C70,322 71,344 75,360 C78,370 84,372 88,364 C91,348 91,328 89,314 C86,306 80,303 75,306 Z'],
+];
+const MUSC_COSTAS = ['trapezio','dorsais','lombar','gluteos','gluteo_medio','posteriores','triceps','panturrilha'];
+function corpoVista(formas, m, sel, interativo, rotulo){
+  const P = new Set(m.p||[]), Sx = new Set(m.s||[]);
+  const cls = id => 'mz' + (P.has(id)||sel===id ? ' p' : Sx.has(id) ? ' s' : '');
+  const click = id => interativo ? ` onclick="filtrarMusculo('${id}')" style="cursor:pointer"` : '';
+  const tit = id => `<title>${MUSC[id]}</title>`;
+  const parte = (d,id) => `<path class="${cls(id)}" d="${d}"${click(id)}>${tit(id)}</path><path class="${cls(id)}" d="${d}" transform="translate(200,0) scale(-1,1)"${click(id)}>${tit(id)}</path>`;
+  const costas = formas===COSTAS;
+  return `<g>
+    <path class="bz" d="${SIL}"/><path class="bz" d="${SIL}" transform="translate(200,0) scale(-1,1)"/>
+    <path class="bz" d="M92,44 L92,62 L108,62 L108,44 Z"/><ellipse class="bz" cx="100" cy="30" rx="16" ry="20"/>
+    ${formas.map(([id,d])=>parte(d,id)).join('')}
+    ${!costas?'<path class="ln" d="M90,130 H110 M90,150 H110 M90,170 H110 M100,112 V200"/>':'<path class="ln" d="M100,114 V182"/>'}
+    ${rotulo?`<text x="100" y="436" class="rt">${rotulo}</text>`:''}
+  </g>`;
+}
+function corpoSVG(m, o={}){
+  const vista = o.vista || 'ambos';
+  if(vista==='frente') return `<svg class="corpo" viewBox="40 4 120 416">${corpoVista(FRENTE,m,o.sel,o.interativo)}</svg>`;
+  if(vista==='costas') return `<svg class="corpo" viewBox="40 4 120 416">${corpoVista(COSTAS,m,o.sel,o.interativo)}</svg>`;
+  return `<svg class="corpo" viewBox="30 0 360 444"><g>${corpoVista(FRENTE,m,o.sel,o.interativo,'Frente')}</g><g transform="translate(190,0)">${corpoVista(COSTAS,m,o.sel,o.interativo,'Costas')}</g></svg>`;
+}
+function melhorVista(m){ const t=[...(m.p||[])]; const c=t.filter(x=>MUSC_COSTAS.includes(x)).length; return c > t.length-c ? 'costas' : 'frente'; }
+
 /* ---------------- APARELHOS (com foto e vídeo) ---------------- */
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const GRUPOS = ['Pernas','Glúteos','Costas','Peito','Ombros','Braços','Abdômen','Cardio'];
@@ -819,7 +883,8 @@ function htmlVideo(v){
   return `<div class="vid ${v.vertical?'vert':''}"><iframe src="${esc(v.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
 }
 function capa(a, md){
-  return md.foto ? `<img src="${esc(md.foto)}" alt="${esc(a.nome)}" loading="lazy">` : `<div class="noph">${ICO[a.ic]}</div>`;
+  if(md.foto) return `<img src="${esc(md.foto)}" alt="${esc(a.nome)}" loading="lazy">`;
+  return a.m?.p?.length ? `<div class="nophc">${corpoSVG(a.m,{vista:melhorVista(a.m)})}</div>` : `<div class="noph">${ICO[a.ic]}</div>`;
 }
 function telaAparelhos(){
   const lista = apList(), grupos = ['Todos',...GRUPOS.filter(g=>lista.some(a=>a.g===g))];
@@ -828,30 +893,38 @@ function telaAparelhos(){
   return `${topo('Guia de aparelhos')}
   ${trein?`<div class="card hero" style="margin-bottom:12px"><h3>🎬 Seus vídeos aqui dentro</h3><p class="small muted" style="margin-top:4px">Toque num aparelho → <b>✏️ Foto e vídeo</b>. Tire a foto do aparelho e cole o link do seu vídeo (YouTube, Instagram ou TikTok). ${comVideo}/${lista.length} aparelhos com vídeo.</p>
     <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" style="flex:1;background:rgba(255,255,255,.25)" onclick="editarAparelho()">+ Novo aparelho</button><button class="btn sm" style="flex:1;background:rgba(255,255,255,.25)" onclick="modalPublicar()">📤 Publicar p/ alunas</button></div></div>`:''}
-  <input placeholder="🔎 Buscar aparelho ou músculo" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizarAparelhos()" id="busca">
+  <div class="card mapa"><div class="row between"><h3>Qual músculo você quer treinar?</h3>${S.musc?`<button class="chip" onclick="filtrarMusculo(null)">${esc(MUSC[S.musc])} ✕</button>`:''}</div>
+    <p class="small muted">Toque no músculo do boneco para ver os aparelhos que trabalham ele.</p>
+    ${corpoSVG({p:[],s:[]},{interativo:true, sel:S.musc})}</div>
+  <input placeholder="🔎 Buscar aparelho ou músculo" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizarAparelhos()" id="busca" style="margin-top:12px">
   <div class="row wrap" style="gap:6px;margin:12px 0">${grupos.map(g=>`<button class="chip ${S.filtro===g?'':'off'}" onclick="S.filtro='${g}';render()">${g}</button>`).join('')}</div>
   <div id="listaAp">${gradeAparelhos()}</div>
   <p class="note">Conteúdo educativo. Antes de começar ou mudar seu treino, procure um profissional de Educação Física registrado no CREF e, se tiver alguma condição de saúde, um médico.</p>`;
 }
 function gradeAparelhos(){
   const b = S.busca.toLowerCase();
-  const lista = apList().filter(a=>(S.filtro==='Todos'||a.g===S.filtro) && (!b || (a.nome+a.mus+a.g).toLowerCase().includes(b)));
+  const lista = apList().filter(a=>(S.filtro==='Todos'||a.g===S.filtro) && (!b || (a.nome+a.mus+a.g).toLowerCase().includes(b)) && (!S.musc || (a.m?.p||[]).includes(S.musc) || (a.m?.s||[]).includes(S.musc)))
+    .sort((x,y)=> S.musc ? ((y.m?.p||[]).includes(S.musc)) - ((x.m?.p||[]).includes(S.musc)) : 0);
   if(!lista.length) return '<p class="muted center">Nada encontrado.</p>';
   return `<div class="apgrid">${lista.map(a=>{ const md=midiaDe(a.id); return `<div class="apcard" onclick="abrirAparelho('${a.id}')">
     <div class="ph">${capa(a,md)}${md.video?'<span class="play">▶</span>':''}<span class="gtag">${esc(a.g)}</span></div>
     <div class="bd"><b>${esc(a.nome)}</b><div class="small muted">${esc(a.mus)}</div></div></div>`; }).join('')}</div>`;
 }
 function atualizarAparelhos(){ $('#listaAp').innerHTML = gradeAparelhos(); }
+function filtrarMusculo(id){ S.musc = (S.musc===id) ? null : id; S.filtro='Todos'; const y=window.scrollY; render(); window.scrollTo(0,y); if(S.musc) toast(MUSC[S.musc]); }
 function abrirAparelho(id){
   const a = apList().find(x=>x.id===id); if(!a) return; const md = midiaDe(id), v = parseVideo(md.video);
   const trein = mem.modo==='treinador';
   const busca = 'https://www.youtube.com/results?search_query='+encodeURIComponent(a.nome+' execução correta');
   abrirModal(`
-    ${v ? htmlVideo(v) : md.foto ? `<img src="${esc(md.foto)}" class="apfoto">` : `<div class="apfoto noph" style="aspect-ratio:16/10">${ICO[a.ic]}</div>`}
+    ${v ? htmlVideo(v) : md.foto ? `<img src="${esc(md.foto)}" class="apfoto">` : a.m?.p?.length ? '' : `<div class="apfoto noph" style="aspect-ratio:16/10">${ICO[a.ic]}</div>`}
     ${v && md.foto ? `<img src="${esc(md.foto)}" class="apmini" alt="Foto do aparelho">` : ''}
     ${!v ? `<div class="box" style="text-align:center">🎬 Vídeo do ${esc(APP.treinador)} em breve<br><a href="${busca}" target="_blank" rel="noopener" style="color:var(--p);font-weight:600">Ver exemplos no YouTube →</a></div>`:''}
     <h2 style="margin:14px 0 2px">${esc(a.nome)}</h2>
     <div class="row wrap" style="gap:6px"><span class="tag">${esc(a.g)}</span><span class="small muted">${esc(a.mus)}</span></div>
+    ${a.m?.p?.length?`<div class="card mapa" style="margin-top:12px">${corpoSVG(a.m)}
+      <div class="legenda"><span><i style="background:var(--sP2)"></i>Principal: ${a.m.p.map(x=>MUSC[x]).join(', ')}</span></div>
+      ${a.m.s?.length?`<div class="legenda" style="margin-top:2px"><span><i style="background:var(--sS2)"></i>Ajuda: ${a.m.s.map(x=>MUSC[x]).join(', ')}</span></div>`:''}</div>`:''}
     ${trein?`<button class="btn ghost full" style="margin-top:12px" onclick="editarAparelho('${a.id}')">✏️ Foto e vídeo${a.custom?' / editar':''}</button>`:''}
     ${a.passos?.length?`<h3 style="margin-top:14px">Como fazer</h3><ol class="steps">${a.passos.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
     ${a.ajuste?`<div class="box">🔧 <b>Ajuste:</b> ${esc(a.ajuste)}</div>`:''}
@@ -869,6 +942,8 @@ function editarAparelho(id){
     ${custom?`<label>Nome do aparelho</label><input id="e_nome" value="${esc(a?.nome||'')}" placeholder="Ex.: Agachamento no smith">
       <div class="grid2"><div><label>Grupo</label><select id="e_g">${GRUPOS.map(g=>`<option ${a?.g===g?'selected':''}>${g}</option>`).join('')}</select></div>
       <div><label>Músculos</label><input id="e_mus" value="${esc(a?.mus||'')}" placeholder="Quadríceps e glúteos"></div></div>
+      <label>Músculos (toque 1× = principal, 2× = ajuda, 3× = tira)</label>
+      <div class="row wrap" style="gap:6px" id="e_musc">${Object.entries(MUSC).map(([k,t])=>{ const st=(a?.m?.p||[]).includes(k)?'p':(a?.m?.s||[]).includes(k)?'s':''; return `<button type="button" class="chip ${st?'':'off'}" data-k="${k}" data-st="${st}" onclick="cicloMusc(this)">${st==='p'?'● ':st==='s'?'○ ':''}${t}</button>`; }).join('')}</div>
       <label>Como fazer (um passo por linha)</label><textarea id="e_passos" rows="4">${esc((a?.passos||[]).join('\n'))}</textarea>
       <label>Dica</label><input id="e_dica" value="${esc(a?.dica||'')}">`:''}
     <label>📷 Foto do aparelho</label>
@@ -883,6 +958,7 @@ function editarAparelho(id){
     ${a?.custom?`<button class="btn danger full" style="margin-top:8px" onclick="excluirAparelho('${id}')">Excluir aparelho</button>`:''}
     <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>`);
 }
+function cicloMusc(b){ const n={'':'p',p:'s',s:''}[b.dataset.st]; b.dataset.st=n; b.classList.toggle('off',!n); b.textContent=(n==='p'?'● ':n==='s'?'○ ':'')+MUSC[b.dataset.k]; }
 function previewVideo(u){ const v=parseVideo(u); $('#e_vprev').innerHTML = !u.trim() ? '' : v ? htmlVideo(v) : '<span class="small" style="color:var(--warn)">Não reconheci esse link. Use o link completo do YouTube, Instagram ou TikTok.</span>'; }
 function carregarFoto(inp){
   const f = inp.files[0]; if(!f) return;
@@ -903,7 +979,8 @@ function salvarAparelho(id){
   const a = id ? apList().find(x=>x.id===id) : null;
   if(!a || a.custom){
     const nome = $('#e_nome').value.trim(); if(!nome){ toast('Coloque o nome do aparelho'); return; }
-    const novo = {nome, g:$('#e_g').value, mus:$('#e_mus').value.trim(), passos:$('#e_passos').value.split('\n').map(x=>x.trim()).filter(Boolean), dica:$('#e_dica').value.trim(), custom:true};
+    const mm = {p:[],s:[]}; document.querySelectorAll('#e_musc .chip').forEach(c=>{ if(c.dataset.st) mm[c.dataset.st].push(c.dataset.k); });
+    const novo = {nome, m:mm, g:$('#e_g').value, mus:$('#e_mus').value.trim() || mm.p.map(x=>MUSC[x]).join(', '), passos:$('#e_passos').value.split('\n').map(x=>x.trim()).filter(Boolean), dica:$('#e_dica').value.trim(), custom:true};
     novo.id = a ? a.id : slug(nome)+'-'+uid().slice(0,4);
     mem.apExtra = (mem.apExtra||[]).filter(x=>x.id!==novo.id).concat([novo]);
     id = novo.id;
