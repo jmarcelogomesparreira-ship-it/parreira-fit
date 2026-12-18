@@ -11,5 +11,4 @@ trabalhos derivados sob a mesma licença.
 - **Músculos 3D** (`modelos/musculos.glb`): adaptados de **Z-Anatomy — The libre 3D atlas of anatomy** (CC BY-SA 4.0),
   https://www.z-anatomy.com, que por sua vez usa **BodyParts3D, © The Database Center for Life Science** (CC BY-SA 2.1 Japão).
   Alterações: seleção de 151 músculos e do esqueleto, agrupamento em 17 grupos, redução de polígonos e compressão.
-- **Corpo 3D de teste** (`modelos/corpo-f.bin`, `modelos/corpo-m.bin`): gerados com assets do **MakeHuman** (CC0 / domínio público).
 - **Ilustrações dos aparelhos** (`midia/`): geradas com IA para o Parreira Fit.

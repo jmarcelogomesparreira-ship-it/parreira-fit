@@ -33,6 +33,9 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 
 Os dados ficam salvos no navegador do aparelho. Para ver funcionando, toque em **"Ver com dados de exemplo"**.
 
+## Instalar no celular
+Abra o link no navegador e use **Adicionar à tela inicial**: o app abre em tela cheia, com ícone próprio (manifest em `manifest.json`, ícones em `icones/`).
+
 ## Como publicar (GitHub Pages)
 1. Crie um repositório `parreira-fit` e envie `index.html`, `README.md` e a pasta `prints`.
 2. Settings → Pages → Branch `main` / root → Save.
@@ -58,12 +61,3 @@ Página `musculos3d.html` (botão **🧬 Ver músculos em 3D** na tela de aparel
 | Glúteo | Quadríceps |
 |---|---|
 | ![Glúteo](prints/musculos3d-gluteo.png) | ![Quadríceps](prints/musculos3d-quadriceps.png) |
-
-## Corpo 3D (em teste)
-Página de teste: `corpo3d.html`. Corpo humano 3D feminino e masculino que gira com o dedo, dá zoom e acende o músculo tocado.
-- Corpos gerados a partir do **MakeHuman** (malha base e alvos sob **CC0 / domínio público**): livre para qualquer uso, inclusive comercial, sem obrigação de abrir código.
-- As regiões dos músculos são calculadas pelo script `ferramentas/gerar-corpo3d.py` e salvas em `modelos/corpo-f.bin` e `modelos/corpo-m.bin` (~330 KB cada).
-
-| Glúteo (feminino) | Dorsais (masculino) |
-|---|---|
-| ![Glúteo](prints/corpo3d-gluteo.png) | ![Dorsais](prints/corpo3d-dorsais.png) |
