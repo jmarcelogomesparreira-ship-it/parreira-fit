@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5577">
+<title>Parreira Fit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5/800.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f4fa;--card:#ffffff;--ink:#1e1b2e;--muted:#716c88;--line:#ece8f4;
+  --p:#ff5577;--p2:#ff8a5b;--a:#10b3a3;--warn:#f59e0b;--ok:#16a34a;--bad:#e11d48;
+  --grad:linear-gradient(135deg,#ff5577,#ff8a5b);
+  --soft:#fff0f3;--shadow:0 8px 28px rgba(60,30,90,.08);--glow:none;
+}
+[data-theme="neon"]{
+  --bg:#0a0a13;--card:#14141f;--ink:#f3f1ff;--muted:#9b97b9;--line:#262638;
+  --p:#ff2d95;--p2:#8b5cf6;--a:#22e6c8;--warn:#fbbf24;--ok:#4ade80;--bad:#fb7185;
+  --grad:linear-gradient(135deg,#ff2d95,#8b5cf6);
+  --soft:#24122a;--shadow:0 0 0 1px #262638;--glow:0 0 18px rgba(255,45,149,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;padding:18px 16px 110px;min-height:100vh}
+.app.wide{max-width:980px}
+h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.1rem;font-weight:800;margin:22px 0 10px}
+h3{font-size:.98rem;font-weight:600}
+.muted{color:var(--muted)}.small{font-size:.82rem}.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.card+.card{margin-top:12px}
+.grid2>.card,.grid3>.card{margin-top:0}
+.hero{background:var(--grad);color:#fff;border:none;box-shadow:var(--glow)}
+.hero .muted{color:rgba(255,255,255,.85)}
+.btn{border:none;border-radius:14px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--grad);color:#fff;box-shadow:var(--glow);transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--soft);color:var(--p);box-shadow:none}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink);box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:.85rem;border-radius:12px}
+.btn.full{width:100%}
+.btn.danger{background:transparent;color:var(--bad);border:1.5px solid var(--line);box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--p);font-size:.8rem;font-weight:600;border:none;cursor:pointer}
+.chip.off{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:600;background:var(--soft);color:var(--p)}
+.tag.ok{background:rgba(22,163,74,.12);color:var(--ok)}.tag.warn{background:rgba(245,158,11,.14);color:var(--warn)}.tag.bad{background:rgba(225,29,72,.12);color:var(--bad)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--p)}
+.seg{display:flex;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;padding:9px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--grad);color:#fff}
+/* nav */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.nav .in{display:flex;max-width:560px;width:100%;justify-content:space-around}
+.nav button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:12px;font-weight:600}
+.nav button .ic{font-size:1.3rem;line-height:1}
+.nav button.on{color:var(--p)}
+/* rings */
+.ring{position:relative;width:96px;height:96px;margin:0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1rem}
+.ring .v small{font-weight:400;font-size:.68rem;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .4s}
+.big{font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.size-badge{width:78px;height:78px;border-radius:22px;background:rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.6rem;flex-shrink:0}
+.size-badge small{font-size:.7rem;font-weight:600;opacity:.9}
+/* cups */
+.cups{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cup{width:30px;height:38px;border-radius:6px 6px 10px 10px;border:2px solid var(--a);position:relative;overflow:hidden;cursor:pointer;background:transparent}
+.cup.f::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80%;background:var(--a);opacity:.8}
+/* list */
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:none}
+.av{width:42px;height:42px;border-radius:14px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.x{border:none;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px 8px}
+/* medals */
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.medal{text-align:center;padding:12px 6px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.medal .m{font-size:1.9rem;filter:none}
+.medal.lock .m{filter:grayscale(1);opacity:.35}
+.medal b{display:block;font-size:.74rem;margin-top:4px}
+.medal span{display:block;font-size:.66rem;color:var(--muted)}
+/* machines */
+.mach summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center}
+.mach summary::-webkit-details-marker{display:none}
+.mach .mi{width:50px;height:50px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mach .mi svg{width:30px;height:30px;stroke:var(--p);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mach[open] summary .arr{transform:rotate(90deg)}
+.mach .arr{margin-left:auto;color:var(--muted);transition:transform .2s}
+.mach ol,.mach ul{padding-left:20px;margin:6px 0}
+.mach li{margin:3px 0}
+.box{background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:.88rem}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,8,20,.5);display:none;align-items:flex-end;justify-content:center;z-index:50;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:26px}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:600;font-size:.88rem;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:var(--glow)}
+.logo svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kpi .big{font-size:1.7rem}
+.chartbox{position:relative;height:220px}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.74rem}
+.note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
+.foodgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
+.daynav button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
+.login-hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:380px){.grid3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="root" class="app"></div>
+<nav class="nav" id="nav" style="display:none"><div class="in" id="navin"></div></nav>
+<div class="modal" id="modal" onclick="if(event.target===this)fecharModal()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   PARREIRA FIT — MVP
+   Os dados ficam salvos no navegador do celular (localStorage).
+   Toda leitura/escrita passa pelo objeto `DB` abaixo: quando for a hora
+   do Firebase, é só trocar as funções do DB, o resto do app não muda.
+   ===================================================================== */
+const APP = { nome: 'Parreira Fit', treinador: 'Personal Parreira', versao: '0.1 MVP' };
+
+/* ---------------- utilidades ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const hoje = () => iso(new Date());
+const addDias = (s, n) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); };
+const difDias = (a, b) => Math.round((new Date(b+'T12:00:00') - new Date(a+'T12:00:00'))/864e5);
+const fmtD = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
+const fmtDL = s => { const d=new Date(s+'T12:00:00'); return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}); };
+const n1 = v => (v==null||isNaN(v)) ? '—' : (Math.round(v*10)/10).toLocaleString('pt-BR');
+const num = v => { const x = parseFloat(String(v).replace(',','.')); return isNaN(x) ? null : x; };
+const uid = () => Math.random().toString(36).slice(2,10);
+const idade = nasc => { if(!nasc) return 30; const d=new Date(nasc), h=new Date(); let a=h.getFullYear()-d.getFullYear(); if(h<new Date(h.getFullYear(),d.getMonth(),d.getDate())) a--; return a; };
+const iniciais = n => (n||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
+
+/* ---------------- "banco de dados" (local) ---------------- */
+const LS = 'parreirafit_v1';
+let mem = null;
+function memLoad(){
+  try { mem = JSON.parse(localStorage.getItem(LS)); } catch(e) { mem = null; }
+  if(!mem || !mem.perfis) mem = { perfis:{}, medidas:{}, dias:{}, ativo:null, modo:null, tema:'claro' };
+}
+function memSave(){ try { localStorage.setItem(LS, JSON.stringify(mem)); } catch(e) {} }
+const DB = {
+  perfis(){ return Object.values(mem.perfis).sort((a,b)=>a.nome.localeCompare(b.nome)); },
+  perfil(id){ return mem.perfis[id] || null; },
+  salvarPerfil(p){ mem.perfis[p.id] = {...(mem.perfis[p.id]||{}), ...p}; memSave(); return mem.perfis[p.id]; },
+  excluirPerfil(id){ delete mem.perfis[id]; delete mem.medidas[id]; delete mem.dias[id]; if(mem.ativo===id) mem.ativo=null; memSave(); },
+  medidas(id){ return (mem.medidas[id]||[]).slice().sort((a,b)=>a.data.localeCompare(b.data)); },
+  addMedida(id, m){ (mem.medidas[id] ||= []).push({id:uid(), ...m}); memSave(); },
+  delMedida(id, mid){ mem.medidas[id] = (mem.medidas[id]||[]).filter(m=>m.id!==mid); memSave(); },
+  dia(id, data){ return (mem.dias[id]||{})[data] || {agua:0, ref:[], treino:false, min:0}; },
+  dias(id){ return mem.dias[id] || {}; },
+  salvarDia(id, data, d){ (mem.dias[id] ||= {})[data] = d; memSave(); },
+};
+
+/* ---------------- cálculos ---------------- */
+const ATIV = { sedentaria:{f:1.2,t:'Sedentária (quase não se mexe)'}, leve:{f:1.375,t:'Leve (1–2 treinos/semana)'}, moderada:{f:1.55,t:'Moderada (3–5 treinos/semana)'}, intensa:{f:1.725,t:'Intensa (6–7 treinos/semana)'} };
+const OBJ = { perder:{t:'Perder gordura',f:.8}, manter:{t:'Manter e definir',f:1}, ganhar:{t:'Ganhar massa',f:1.1} };
+function ultimaMedida(id, campo){ const ms=DB.medidas(id).filter(m=>m[campo]!=null); return ms.length? ms[ms.length-1][campo] : null; }
+function metas(p){
+  const peso = ultimaMedida(p.id,'peso') || p.pesoIni || 70;
+  const alt = p.altura || 165, ida = idade(p.nasc);
+  const tmb = 10*peso + 6.25*alt - 5*ida + (p.sexo==='M' ? 5 : -161);
+  const gasto = tmb * (ATIV[p.atividade]?.f || 1.375);
+  let kcal = gasto * (OBJ[p.objetivo]?.f || 1);
+  const piso = p.sexo==='M' ? 1500 : 1200;
+  kcal = Math.max(piso, kcal);
+  kcal = Math.round(kcal/10)*10;
+  const agua = Math.round(peso*35/50)*50;
+  return { peso, tmb:Math.round(tmb), gasto:Math.round(gasto), kcal: p.metaKcal || kcal, agua: p.metaAgua || agua, kcalAuto:kcal, aguaAuto:agua, imc: peso/((alt/100)**2) };
+}
+function imcTxt(v){ if(v<18.5) return 'abaixo do peso'; if(v<25) return 'peso adequado'; if(v<30) return 'sobrepeso'; return 'obesidade'; }
+
+/* ---------- tabela de tamanhos (referência média brasileira; muda de marca pra marca) ---------- */
+const TAM_F = [
+  {n:34,l:'PP',c:65,q:89},{n:36,l:'P',c:69,q:93},{n:38,l:'M',c:73,q:97},{n:40,l:'M',c:77,q:101},
+  {n:42,l:'G',c:81,q:105},{n:44,l:'G',c:85,q:109},{n:46,l:'GG',c:89,q:113},{n:48,l:'GG',c:94,q:118},
+  {n:50,l:'XGG',c:99,q:123},{n:52,l:'XGG',c:104,q:128},{n:54,l:'EXG',c:109,q:133},{n:56,l:'EXG',c:115,q:139}
+];
+const TAM_M = [
+  {n:36,l:'PP',c:73},{n:38,l:'P',c:77},{n:40,l:'P',c:81},{n:42,l:'M',c:85},{n:44,l:'G',c:89},{n:46,l:'G',c:93},
+  {n:48,l:'GG',c:97},{n:50,l:'GG',c:101},{n:52,l:'XGG',c:105},{n:54,l:'XGG',c:110},{n:56,l:'EXG',c:115},{n:58,l:'EXG',c:120}
+];
+function tamanho(sexo, c, q){
+  const T = sexo==='M' ? TAM_M : TAM_F;
+  if(c==null && q==null) return null;
+  for(let i=0;i<T.length;i++){
+    const t=T[i];
+    if((c==null || c<=t.c) && (sexo==='M' || q==null || q<=t.q)) return {...t, i};
+  }
+  return {...T[T.length-1], i:T.length-1, acima:true};
+}
+// regressão linear simples: cm por dia
+function tendencia(pts){
+  if(pts.length<2) return null;
+  const t0 = pts[0].d; const xs = pts.map(p=>difDias(t0,p.d)), ys = pts.map(p=>p.v);
+  const n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=ys.reduce((a,b)=>a+b)/n;
+  let sxy=0,sxx=0; for(let i=0;i<n;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)**2; }
+  if(sxx===0) return null; return sxy/sxx;
+}
+function previsaoRoupa(p){
+  const ms = DB.medidas(p.id);
+  const c = ultimaMedida(p.id,'cintura'), q = ultimaMedida(p.id,'quadril');
+  const atual = tamanho(p.sexo, c, q);
+  if(!atual) return {atual:null};
+  const T = p.sexo==='M' ? TAM_M : TAM_F;
+  if(atual.i===0) return {atual, menor:null, msg:'Você já está no menor número da tabela. 🎉'};
+  const alvo = T[atual.i-1];
+  if(p.objetivo==='ganhar') return {atual, menor:alvo, msg:'Seu foco é ganhar massa, então o número da roupa pode até subir um pouco, e tudo bem!'};
+  const precisa = [];
+  if(c!=null && c>alvo.c) precisa.push({campo:'cintura', falta:c-alvo.c});
+  if(p.sexo!=='M' && q!=null && q>alvo.q) precisa.push({campo:'quadril', falta:q-alvo.q});
+  const ult = ms.slice(-8);
+  let semanas = 0, fonte = 'medidas', semTendencia = false;
+  for(const pr of precisa){
+    const pts = ult.filter(m=>m[pr.campo]!=null).map(m=>({d:m.data, v:m[pr.campo]}));
+    let r = tendencia(pts);
+    if(r==null || pts.length<2 || difDias(pts[0].d, pts[pts.length-1].d) < 10){
+      // pouca medida ainda: estima pelo plano de calorias
+      const mt = metas(p); const kgSem = Math.max(0,(mt.gasto - mt.kcal))*7/7700;
+      const cmSem = kgSem * (pr.campo==='cintura' ? 1.0 : 0.7);
+      r = -cmSem/7; fonte = 'plano';
+    }
+    if(r >= -0.003){ semTendencia = true; continue; }
+    semanas = Math.max(semanas, pr.falta/(-r)/7);
+  }
+  if(semTendencia) return {atual, menor:alvo, precisa, msg:'Suas medidas ainda não estão caindo. Mantenha água, calorias e treino em dia que a previsão aparece aqui.'};
+  if(!precisa.length) return {atual, menor:alvo, precisa, semanas:0, msg:'Você já está bem perto! Experimente o número menor.'};
+  semanas = Math.min(104, Math.ceil(semanas));
+  const data = addDias(hoje(), semanas*7);
+  return {atual, menor:alvo, precisa, semanas, data, fonte};
+}
+
+/* ---------------- medalhas ---------------- */
+function maiorSequencia(datas){
+  const s = [...datas].sort(); let best=0, cur=0, prev=null;
+  for(const d of s){ cur = (prev && difDias(prev,d)===1) ? cur+1 : 1; best=Math.max(best,cur); prev=d; }
+  return best;
+}
+function medalhas(p){
+  const ms = DB.medidas(p.id), ds = DB.dias(p.id), mt = metas(p);
+  const datas = Object.keys(ds);
+  const kcalDia = d => (d.ref||[]).reduce((a,r)=>a+(+r.k||0),0);
+  const comAlgo = datas.filter(k=>{ const d=ds[k]; return d.agua>0 || (d.ref||[]).length || d.treino; });
+  const aguaOk = datas.filter(k=>ds[k].agua>=mt.agua);
+  const kcalOk = datas.filter(k=>{ const v=kcalDia(ds[k]); return v>=mt.kcal*.7 && v<=mt.kcal*1.1; });
+  const treinos = datas.filter(k=>ds[k].treino);
+  const pIni = ms.find(m=>m.peso!=null)?.peso, pFim = ultimaMedida(p.id,'peso');
+  const cIni = ms.find(m=>m.cintura!=null)?.cintura, cFim = ultimaMedida(p.id,'cintura');
+  const tIni = ms.length ? tamanho(p.sexo, ms[0].cintura, ms[0].quadril) : null;
+  const tFim = tamanho(p.sexo, cFim, ultimaMedida(p.id,'quadril'));
+  const perdeu = (pIni && pFim) ? pIni-pFim : 0;
+  const ganhou = -perdeu;
+  return [
+    {m:'🌱', t:'Primeiro passo', d:'Criou o perfil', ok:true},
+    {m:'📏', t:'Fita métrica', d:'1ª medição', ok:ms.length>=1},
+    {m:'📐', t:'Constância', d:'4 medições', ok:ms.length>=4},
+    {m:'💧', t:'Hidratada', d:'Bateu a água 1 dia', ok:aguaOk.length>=1},
+    {m:'🌊', t:'Rio que corre', d:'Água 7 dias seguidos', ok:maiorSequencia(aguaOk)>=7},
+    {m:'🥗', t:'Prato certo', d:'7 dias na meta de kcal', ok:kcalOk.length>=7},
+    {m:'🏋️', t:'Bora treinar', d:'1º treino marcado', ok:treinos.length>=1},
+    {m:'💪', t:'Dez na conta', d:'10 treinos', ok:treinos.length>=10},
+    {m:'🔥', t:'Imparável', d:'30 treinos', ok:treinos.length>=30},
+    {m:'📅', t:'Semana cheia', d:'7 dias seguidos registrando', ok:maiorSequencia(comAlgo)>=7},
+    {m:'⭐', t:'Mês de foco', d:'30 dias registrando', ok:comAlgo.length>=30},
+    p.objetivo==='ganhar'
+      ? {m:'🦾', t:'+2 kg', d:'Ganhou 2 kg', ok:ganhou>=2}
+      : {m:'⚖️', t:'-2 kg', d:'Perdeu 2 kg', ok:perdeu>=2},
+    p.objetivo==='ganhar'
+      ? {m:'🏆', t:'+5 kg', d:'Ganhou 5 kg', ok:ganhou>=5}
+      : {m:'🏆', t:'-5 kg', d:'Perdeu 5 kg', ok:perdeu>=5},
+    {m:'🎯', t:'Cinturinha', d:'-3 cm de cintura', ok:(cIni&&cFim)? cIni-cFim>=3 : false},
+    {m:'👖', t:'Desceu um número', d:'Roupa menor que no início', ok:!!(tIni&&tFim&&tFim.n<tIni.n)},
+  ];
+}
+
+/* ---------------- alimentos rápidos ---------------- */
+const COMIDAS = [
+  ['Arroz (4 colheres)',160],['Feijão (1 concha)',100],['Frango grelhado 100g',165],['Carne magra 100g',200],
+  ['Ovo cozido',70],['Pão francês',135],['Tapioca média',130],['Batata-doce 100g',86],['Salada à vontade',30],
+  ['Banana',90],['Maçã',70],['Iogurte natural',110],['Whey (1 dose)',120],['Café com açúcar',50],
+  ['Pastel de carne',300],['Refrigerante lata',140],['Pizza (1 fatia)',280],['Açaí 300ml',330]
+];
+
+/* ---------------- aparelhos ---------------- */
+const ICO = {
+  perna:'<svg viewBox="0 0 32 32"><path d="M6 26h20M10 26l4-10 6 2 2-10"/><circle cx="22" cy="6" r="2"/></svg>',
+  costas:'<svg viewBox="0 0 32 32"><path d="M6 5h20M10 5v6l6 5 6-5V5M16 16v11"/></svg>',
+  peito:'<svg viewBox="0 0 32 32"><path d="M4 14h4M24 14h4M8 10v8M24 10v8M8 14h16"/></svg>',
+  ombro:'<svg viewBox="0 0 32 32"><path d="M6 6v8M26 6v8M6 10h4l6 6 6-6h4M16 16v11"/></svg>',
+  braco:'<svg viewBox="0 0 32 32"><path d="M8 26V14l6-6M14 8l6 2M20 10c3 0 5 3 4 6"/></svg>',
+  gluteo:'<svg viewBox="0 0 32 32"><path d="M8 8c-2 6 0 12 8 12s10-6 8-12M16 20v8"/></svg>',
+  cardio:'<svg viewBox="0 0 32 32"><path d="M3 17h6l3-7 4 14 3-9 2 2h8"/></svg>',
+  abd:'<svg viewBox="0 0 32 32"><rect x="10" y="5" width="12" height="22" rx="4"/><path d="M10 12h12M10 19h12M16 5v22"/></svg>'
+};
+const APARELHOS = [
+  {nome:'Leg press 45°', g:'Pernas', ic:'perna', mus:'Quadríceps, glúteos e posteriores',
+   passos:['Sente com as costas e o quadril bem encostados no banco.','Pés na plataforma, na largura do quadril.','Destrave e desça controlando até os joelhos formarem uns 90°.','Empurre a plataforma sem travar os joelhos lá em cima.'],
+   ajuste:'Ajuste o encosto para o quadril não sair do banco quando descer.', erros:['Tirar o quadril do banco na descida','Travar o joelho no fim','Joelhos caindo para dentro'], dica:'Pés mais altos puxam mais glúteo; pés mais baixos, mais quadríceps.'},
+  {nome:'Cadeira extensora', g:'Pernas', ic:'perna', mus:'Quadríceps (frente da coxa)',
+   passos:['Encoste bem as costas e segure as alças.','O rolo fica logo acima do tornozelo.','Estique as pernas até quase travar e segure 1 segundo.','Volte devagar.'],
+   ajuste:'O eixo do aparelho tem que ficar alinhado com o joelho.', erros:['Dar tranco para subir','Descer rápido deixando o peso bater'], dica:'Segurar 1 segundo lá em cima aumenta muito o esforço sem precisar de mais peso.'},
+  {nome:'Cadeira / mesa flexora', g:'Pernas', ic:'perna', mus:'Posteriores de coxa',
+   passos:['Joelho alinhado ao eixo do aparelho.','O rolo fica acima do calcanhar.','Puxe o rolo em direção ao glúteo.','Volte controlando.'],
+   ajuste:'Ajuste o rolo de cima (na cadeira) para prender bem a coxa.', erros:['Levantar o quadril do banco','Movimento curto'], dica:'Pense em puxar com o calcanhar.'},
+  {nome:'Cadeira abdutora', g:'Glúteos', ic:'gluteo', mus:'Glúteo médio (lateral do quadril)',
+   passos:['Sente com as costas apoiadas e as pernas encostadas nas almofadas.','Abra as pernas empurrando para fora.','Volte devagar sem deixar as placas baterem.'],
+   ajuste:'Comece com a abertura mais fechada.', erros:['Balançar o tronco para ajudar','Soltar o peso na volta'], dica:'Inclinar o tronco um pouco para frente pega mais o glúteo.'},
+  {nome:'Cadeira adutora', g:'Pernas', ic:'perna', mus:'Adutores (parte interna da coxa)',
+   passos:['Sente com as pernas abertas nas almofadas.','Feche as pernas apertando.','Volte controlando até a abertura inicial.'],
+   ajuste:'Não comece com uma abertura que incomode a virilha.', erros:['Abertura exagerada','Tranco no começo'], dica:'Movimento lento e controlado do começo ao fim.'},
+  {nome:'Glúteo na polia / máquina (coice)', g:'Glúteos', ic:'gluteo', mus:'Glúteo máximo',
+   passos:['Apoie bem as mãos e mantenha a barriga firme.','Empurre a perna para trás e para cima.','Aperte o glúteo no final.','Volte sem encostar o pé no chão.'],
+   ajuste:'Na polia, prenda a tornozeleira e fique a um passo do aparelho.', erros:['Arquear a lombar para subir mais','Girar o quadril'], dica:'Subir menos com o quadril reto vale mais do que subir muito arqueando a coluna.'},
+  {nome:'Elevação pélvica (hip thrust)', g:'Glúteos', ic:'gluteo', mus:'Glúteo máximo e posteriores',
+   passos:['Costas apoiadas no banco na altura das escápulas.','Barra ou peso em cima do quadril (use proteção).','Suba o quadril até o corpo ficar reto, do joelho ao ombro.','Aperte o glúteo e desça.'],
+   ajuste:'Pés afastados na largura do quadril, canela vertical lá em cima.', erros:['Empurrar com a lombar','Queixo pra cima'], dica:'Olhe para frente (queixo levemente para baixo) para não arquear as costas.'},
+  {nome:'Panturrilha (sentada ou em pé)', g:'Pernas', ic:'perna', mus:'Panturrilhas',
+   passos:['Ponta dos pés na plataforma, calcanhar livre.','Desça o calcanhar alongando.','Suba na ponta dos pés o máximo que der.'],
+   ajuste:'Na sentada, a almofada fica em cima da coxa, perto do joelho.', erros:['Movimento curto e rápido'], dica:'Pausa de 1 segundo embaixo e em cima.'},
+  {nome:'Puxada frontal (pulley)', g:'Costas', ic:'costas', mus:'Dorsais, bíceps',
+   passos:['Prenda as coxas embaixo do rolo.','Segure a barra um pouco mais aberta que os ombros.','Puxe a barra até a parte de cima do peito, peito para frente.','Volte esticando os braços devagar.'],
+   ajuste:'O rolo tem que travar a coxa para você não subir junto.', erros:['Puxar atrás da nuca','Jogar o corpo muito pra trás'], dica:'Pense em levar os cotovelos para baixo e para trás, não em puxar com a mão.'},
+  {nome:'Remada sentada', g:'Costas', ic:'costas', mus:'Costas (meio), bíceps',
+   passos:['Sente com o peito apoiado (ou coluna reta) e pés firmes.','Puxe a pegada em direção à barriga.','Junte as escápulas no final.','Volte esticando os braços.'],
+   ajuste:'Ajuste o banco para a pegada ficar na altura do peito.', erros:['Balançar o tronco','Subir os ombros'], dica:'Ombros longe da orelha o tempo todo.'},
+  {nome:'Supino máquina / chest press', g:'Peito', ic:'peito', mus:'Peitoral, ombro (frente) e tríceps',
+   passos:['Costas encostadas, pegada na altura do meio do peito.','Empurre para frente sem travar os cotovelos.','Volte devagar até sentir o peito alongar.'],
+   ajuste:'Regule o banco para as alças ficarem na linha do peito, não do pescoço.', erros:['Cotovelos muito abertos (90°)','Tirar as costas do encosto'], dica:'Cotovelos um pouco para baixo, uns 45° do corpo, protegem o ombro.'},
+  {nome:'Voador (peck deck)', g:'Peito', ic:'peito', mus:'Peitoral',
+   passos:['Costas encostadas, braços abertos na altura do peito.','Feche os braços à frente, como num abraço.','Volte abrindo devagar.'],
+   ajuste:'Alças na altura do ombro ou um pouco abaixo.', erros:['Abrir demais e forçar o ombro','Usar o embalo'], dica:'Cotovelos levemente dobrados o tempo inteiro.'},
+  {nome:'Desenvolvimento máquina', g:'Ombros', ic:'ombro', mus:'Ombros e tríceps',
+   passos:['Costas apoiadas, pegada na altura dos ombros.','Empurre para cima sem travar os cotovelos.','Desça até a altura do queixo.'],
+   ajuste:'Banco numa altura em que as alças comecem na linha do ombro.', erros:['Arquear muito a lombar','Descer demais'], dica:'Barriga firme para a coluna não arquear.'},
+  {nome:'Elevação lateral (halter ou máquina)', g:'Ombros', ic:'ombro', mus:'Deltoide lateral',
+   passos:['Em pé, braços ao lado do corpo, cotovelos levemente dobrados.','Suba os braços para os lados até a altura dos ombros.','Desça devagar.'],
+   ajuste:'Comece leve: é um músculo pequeno.', erros:['Subir acima do ombro com tranco','Encolher os ombros'], dica:'Pense em empurrar o peso para longe, para os lados.'},
+  {nome:'Rosca direta (bíceps)', g:'Braços', ic:'braco', mus:'Bíceps',
+   passos:['Em pé, cotovelos colados ao lado do corpo.','Dobre os braços trazendo o peso até o ombro.','Desça devagar até esticar.'],
+   ajuste:'Pegada na largura dos ombros.', erros:['Balançar o corpo','Cotovelo indo pra frente'], dica:'A descida lenta faz tanto efeito quanto a subida.'},
+  {nome:'Tríceps na polia (corda ou barra)', g:'Braços', ic:'braco', mus:'Tríceps',
+   passos:['De frente para a polia, cotovelos colados ao corpo.','Empurre para baixo até esticar os braços.','Volte até uns 90° sem mexer os cotovelos.'],
+   ajuste:'Polia no alto. Corpo levemente inclinado para frente.', erros:['Cotovelo abrindo','Usar o peso do corpo'], dica:'Com corda, abra as mãos no final.'},
+  {nome:'Abdominal na máquina / prancha', g:'Abdômen', ic:'abd', mus:'Reto abdominal e core',
+   passos:['Prancha: antebraços no chão, corpo reto da cabeça ao pé.','Barriga e glúteo contraídos, respirando normal.','Segure pelo tempo combinado.'],
+   ajuste:'Se doer a lombar, apoie os joelhos.', erros:['Quadril caindo','Prender a respiração'], dica:'Comece com 20–30 segundos e vá aumentando.'},
+  {nome:'Esteira', g:'Cardio', ic:'cardio', mus:'Cardio: coração e pulmão, pernas',
+   passos:['Suba com a esteira parada e prenda a chave de segurança.','Comece devagar e aumente aos poucos.','Use a inclinação para deixar a caminhada mais forte.'],
+   ajuste:'Caminhada inclinada é ótima para quem está começando.', erros:['Segurar nos apoios o tempo todo','Começar rápido demais'], dica:'Ritmo bom é quando dá para falar, mas não dá para cantar.'},
+  {nome:'Bicicleta / elíptico', g:'Cardio', ic:'cardio', mus:'Cardio com pouco impacto nos joelhos',
+   passos:['Ajuste o banco (bike) para a perna ficar quase esticada embaixo.','Comece com carga leve.','Mantenha um ritmo constante.'],
+   ajuste:'Banco na altura do quadril quando você está em pé ao lado da bike.', erros:['Banco baixo demais (dói o joelho)'], dica:'Boa opção para quem tem dor no joelho ou está bem acima do peso.'},
+];
+
+/* =====================================================================
+   ESTADO E NAVEGAÇÃO
+   ===================================================================== */
+let S = { tab:'inicio', dia: hoje(), metrica:'peso', filtro:'Todos', busca:'' };
+let charts = [];
+function limparCharts(){ charts.forEach(c=>c.destroy()); charts=[]; }
+function cor(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function perfilAtivo(){ return mem.ativo ? DB.perfil(mem.ativo) : null; }
+function aplicarTema(){ document.documentElement.dataset.theme = mem.tema==='neon' ? 'neon' : ''; document.querySelector('meta[name=theme-color]').content = mem.tema==='neon' ? '#0a0a13' : '#ff5577'; }
+
+function render(){
+  limparCharts(); aplicarTema();
+  const root = $('#root'), nav = $('#nav');
+  root.classList.toggle('wide', mem.modo==='treinador');
+  if(!mem.modo){ nav.style.display='none'; root.innerHTML = telaEntrada(); return; }
+  if(mem.modo==='treinador'){
+    if(S.tab==='aluna' && mem.ativo && DB.perfil(mem.ativo)){ /* ver aluna */ }
+    else if(!['painel','aparelhos','config'].includes(S.tab)) S.tab='painel';
+  } else {
+    const p = perfilAtivo();
+    if(!p){ nav.style.display='none'; root.innerHTML = telaEscolherPerfil(); return; }
+    if(!p.completo){ nav.style.display='none'; root.innerHTML = telaCadastro(p); return; }
+  }
+  nav.style.display='flex';
+  const tabs = mem.modo==='treinador'
+    ? [['painel','📊','Painel'],['aparelhos','🏋️','Aparelhos'],['config','⚙️','Ajustes']]
+    : [['inicio','🏠','Início'],['diario','📝','Diário'],['progresso','📈','Progresso'],['aparelhos','🏋️','Aparelhos'],['perfil','👤','Perfil']];
+  const tabNav = S.tab==='aluna' ? 'painel' : S.tab;
+  $('#navin').innerHTML = tabs.map(([k,ic,t])=>`<button class="${tabNav===k?'on':''}" onclick="ir('${k}')"><span class="ic">${ic}</span>${t}</button>`).join('');
+  const T = {inicio:telaInicio, diario:telaDiario, progresso:telaProgresso, aparelhos:telaAparelhos, perfil:telaPerfil, painel:telaPainel, config:telaConfig, aluna:telaAlunaTreinador};
+  root.innerHTML = (T[S.tab]||telaInicio)();
+  pos[S.tab] && pos[S.tab]();
+  window.scrollTo(0,0);
+}
+const pos = {};
+function ir(t){ S.tab=t; render(); }
+
+const LOGO = '<div class="logo"><svg viewBox="0 0 24 24"><path d="M3 12h3M18 12h3M6 8v8M18 8v8M9 6v12M15 6v12M9 12h6"/></svg></div>';
+function topo(sub){ return `<div class="row between" style="margin-bottom:14px"><div class="brand">${LOGO}<div><h3>${APP.nome}</h3><div class="small muted">${esc(sub||'')}</div></div></div><button class="btn line sm" onclick="trocarTema()" title="Trocar tema">${mem.tema==='neon'?'☀️':'🌙'}</button></div>`; }
+function trocarTema(){ mem.tema = mem.tema==='neon' ? 'claro' : 'neon'; memSave(); render(); }
+
+/* ---------------- entrada ---------------- */
+function telaEntrada(){
+  return `<div class="login-hero">
+    <div class="center" style="margin-bottom:26px">
+      <div style="display:inline-block;transform:scale(1.6);margin-bottom:22px">${LOGO}</div>
+      <h1>${APP.nome}</h1>
+      <p class="muted" style="margin-top:6px">Sua evolução, um dia de cada vez: água, calorias, medidas, roupa e treino num lugar só.</p>
+    </div>
+    <div class="card">
+      <h3>Como você vai usar?</h3>
+      <button class="btn full" style="margin-top:12px" onclick="entrar('aluna')">💪 Sou aluna / aluno</button>
+      <button class="btn ghost full" style="margin-top:10px" onclick="entrar('treinador')">📋 Sou o treinador</button>
+      <button class="btn line full" style="margin-top:10px" onclick="carregarExemplo()">✨ Ver com dados de exemplo</button>
+    </div>
+    <p class="note">Versão ${APP.versao}: os dados ficam salvos neste aparelho.</p>
+  </div>`;
+}
+function entrar(modo){ mem.modo=modo; memSave(); S.tab = modo==='treinador'?'painel':'inicio'; render(); }
+
+function telaEscolherPerfil(){
+  const ps = DB.perfis();
+  return `${topo('Quem está usando?')}
+  <div class="card">
+    ${ps.length ? ps.map(p=>`<div class="li" style="cursor:pointer" onclick="usarPerfil('${p.id}')"><div class="av">${esc(iniciais(p.nome))}</div><div style="flex:1"><b>${esc(p.nome)}</b><div class="small muted">${p.completo?OBJ[p.objetivo]?.t:'Cadastro incompleto'}</div></div><span class="muted">›</span></div>`).join('') : '<p class="muted">Nenhum perfil ainda. Crie o seu!</p>'}
+    <button class="btn full" style="margin-top:12px" onclick="novoPerfil()">+ Criar meu perfil</button>
+  </div>
+  <button class="btn line full" style="margin-top:14px" onclick="sair()">← Voltar</button>`;
+}
+function usarPerfil(id){ mem.ativo=id; memSave(); S.tab='inicio'; render(); }
+function novoPerfil(volta){ const p = DB.salvarPerfil({id:uid(), nome:'', completo:false, criado:hoje()}); mem.ativo=p.id; S.voltaTreinador = !!volta; memSave(); render(); }
+function sair(){ mem.modo=null; memSave(); render(); }
+
+/* ---------------- cadastro / onboarding ---------------- */
+function formPerfil(p, comMedidas){
+  return `
+    <label>Nome</label><input id="f_nome" value="${esc(p.nome)}" placeholder="Como quer ser chamada(o)?">
+    <label>Sexo (para o cálculo de calorias e a tabela de roupa)</label>
+    <div class="seg" id="f_sexo"><button type="button" class="${p.sexo!=='M'?'on':''}" onclick="seg(this)" data-v="F">Feminino</button><button type="button" class="${p.sexo==='M'?'on':''}" onclick="seg(this)" data-v="M">Masculino</button></div>
+    <div class="grid2"><div><label>Nascimento</label><input id="f_nasc" type="date" value="${esc(p.nasc||'')}"></div>
+    <div><label>Altura (cm)</label><input id="f_alt" inputmode="decimal" value="${esc(p.altura||'')}" placeholder="165"></div></div>
+    ${comMedidas ? `
+    <h2>Suas medidas de hoje</h2>
+    <p class="small muted">Use uma fita métrica, sem apertar. Cintura: na parte mais fina da barriga. Quadril: na parte mais larga do bumbum.</p>
+    <div class="grid2"><div><label>Peso (kg)</label><input id="f_peso" inputmode="decimal" placeholder="68,5"></div>
+    <div><label>Cintura (cm)</label><input id="f_cint" inputmode="decimal" placeholder="78"></div>
+    <div><label>Quadril (cm)</label><input id="f_quad" inputmode="decimal" placeholder="102"></div>
+    <div><label>Busto/peito (cm) <span class="muted">opcional</span></label><input id="f_bust" inputmode="decimal"></div></div>`:''}
+    <label>Objetivo</label>
+    <select id="f_obj">${Object.entries(OBJ).map(([k,o])=>`<option value="${k}" ${p.objetivo===k?'selected':''}>${o.t}</option>`).join('')}</select>
+    <label>Quanto você se mexe hoje?</label>
+    <select id="f_ativ">${Object.entries(ATIV).map(([k,o])=>`<option value="${k}" ${(p.atividade||'leve')===k?'selected':''}>${o.t}</option>`).join('')}</select>`;
+}
+function seg(b){ b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); }
+function segVal(id){ return $('#'+id+' .on')?.dataset.v; }
+function telaCadastro(p){
+  return `${topo('Vamos montar seu perfil')}
+  <div class="card hero"><h3>Bem-vinda(o)! 👋</h3><p class="muted small" style="margin-top:4px">Com essas informações o app calcula sua meta de água e calorias, descobre o número da sua roupa hoje e prevê quando ele vai baixar.</p></div>
+  <div class="card">${formPerfil(p,true)}
+  <button class="btn full" style="margin-top:18px" onclick="salvarCadastro()">Começar 🚀</button>
+  <button class="btn line full" style="margin-top:10px" onclick="cancelarCadastro()">Cancelar</button></div>`;
+}
+function lerFormPerfil(p){
+  const nome = $('#f_nome').value.trim(); if(!nome){ toast('Coloque o nome'); return null; }
+  const alt = num($('#f_alt').value); if(!alt || alt<120 || alt>230){ toast('Altura em cm, ex.: 165'); return null; }
+  return {...p, nome, sexo:segVal('f_sexo')||'F', nasc:$('#f_nasc').value, altura:alt, objetivo:$('#f_obj').value, atividade:$('#f_ativ').value};
+}
+function salvarCadastro(){
+  const p = lerFormPerfil(perfilAtivo()); if(!p) return;
+  const peso = num($('#f_peso').value); if(!peso || peso<30 || peso>300){ toast('Coloque o peso em kg'); return; }
+  const m = {data:hoje(), peso, cintura:num($('#f_cint').value), quadril:num($('#f_quad').value), busto:num($('#f_bust').value)};
+  DB.salvarPerfil({...p, pesoIni:peso, completo:true});
+  DB.addMedida(p.id, m);
+  if(S.voltaTreinador){ mem.modo='treinador'; S.voltaTreinador=false; S.tab='aluna'; memSave(); toast('Aluna cadastrada!'); render(); return; }
+  S.tab='inicio'; toast('Perfil criado! 🎉'); render();
+}
+function cancelarCadastro(){
+  const p = perfilAtivo(); if(p && !p.completo) DB.excluirPerfil(p.id);
+  if(S.voltaTreinador){ mem.modo='treinador'; S.voltaTreinador=false; S.tab='painel'; memSave(); }
+  render();
+}
+
+/* ---------------- INÍCIO ---------------- */
+function anel(pct, cor1, val, sub){
+  const r=40, c=2*Math.PI*r, p=Math.max(0,Math.min(1,pct));
+  return `<div class="ring"><svg width="96" height="96"><circle cx="48" cy="48" r="${r}" stroke="var(--line)" stroke-width="10" fill="none"/><circle cx="48" cy="48" r="${r}" stroke="${cor1}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" style="transition:stroke-dashoffset .5s"/></svg><div class="v">${val}<small>${sub}</small></div></div>`;
+}
+function kcalDoDia(d){ return (d.ref||[]).reduce((a,r)=>a+(+r.k||0),0); }
+function cardRoupa(p, compacto){
+  const pr = previsaoRoupa(p);
+  if(!pr.atual) return `<div class="card"><h3>👖 Tamanho da roupa</h3><p class="small muted" style="margin-top:6px">Registre cintura e quadril em <b>Progresso</b> para descobrir seu número.</p></div>`;
+  const a = pr.atual;
+  let prev = '';
+  if(pr.msg) prev = `<p class="small" style="margin-top:10px;opacity:.95">${pr.msg}</p>`;
+  else if(pr.menor){
+    const falta = pr.precisa.map(x=>`${n1(x.falta)} cm de ${x.campo}`).join(' e ');
+    prev = `<div style="margin-top:12px;background:rgba(255,255,255,.18);border-radius:16px;padding:12px">
+      <div class="small">Próximo número: <b>${pr.menor.n} (${pr.menor.l})</b></div>
+      <div style="font-weight:800;font-size:1.15rem;margin-top:2px">em ~${pr.semanas} semana${pr.semanas>1?'s':''} · ${new Date(pr.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</div>
+      <div class="small" style="opacity:.9;margin-top:2px">Faltam ${falta}. ${pr.fonte==='plano'?'Estimativa pelo seu plano de calorias; fica mais precisa com novas medições.':'Calculado pelo ritmo das suas medidas.'}</div></div>`;
+  }
+  return `<div class="card hero"><div class="row" style="gap:14px">
+    <div class="size-badge">${a.n}<small>${a.l}</small></div>
+    <div><div class="small muted">Sua roupa hoje${a.acima?' (ou maior)':''}</div><div style="font-weight:800;font-size:1.25rem">Número ${a.n} · ${a.l}</div>
+    <div class="small muted">Tabela média brasileira; varia por marca.</div></div></div>${prev}</div>`;
+}
+function telaInicio(){
+  const p = perfilAtivo(), mt = metas(p), d = DB.dia(p.id, hoje());
+  const kc = kcalDoDia(d), h = new Date().getHours();
+  const saud = h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  const med = medalhas(p), ganhas = med.filter(m=>m.ok);
+  const ds = DB.dias(p.id); let seq=0; for(let i=0;i<400;i++){ const k=addDias(hoje(),-i); const x=ds[k]; if(x && (x.agua>0||(x.ref||[]).length||x.treino)) seq++; else if(i>0) break; }
+  return `${topo(fmtDL(hoje()))}
+  <h1>${saud}, ${esc(p.nome.split(' ')[0])}! ${seq>=3?'🔥':'✨'}</h1>
+  <p class="muted" style="margin-bottom:14px">${seq>0?`Você está há <b>${seq} dia${seq>1?'s':''}</b> registrando. Não quebra a sequência!`:'Bora começar o dia registrando sua água?'}</p>
+  ${p.recado?`<div class="card" style="border-left:4px solid var(--p)"><div class="small muted">💬 Recado do ${esc(APP.treinador)}</div><p style="margin-top:4px">${esc(p.recado)}</p></div>`:''}
+  <div class="card"><div class="grid3">
+    <div class="center">${anel(d.agua/mt.agua,'var(--a)',(d.agua/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+'L','de '+(mt.agua/1000).toLocaleString('pt-BR')+'L')}<div class="small" style="margin-top:6px">💧 Água</div></div>
+    <div class="center">${anel(kc/mt.kcal, kc>mt.kcal*1.1?'var(--bad)':'var(--p)', kc,'de '+mt.kcal)}<div class="small" style="margin-top:6px">🔥 Calorias</div></div>
+    <div class="center">${anel(d.treino?1:0,'var(--p2)', d.treino?'✓':'—', d.treino?(d.min||0)+' min':'hoje')}<div class="small" style="margin-top:6px">🏋️ Treino</div></div>
+  </div>
+  <div class="row" style="margin-top:14px;gap:8px">
+    <button class="btn sm" style="flex:1" onclick="addAgua(250,'${hoje()}')">+ 250ml</button>
+    <button class="btn ghost sm" style="flex:1" onclick="modalComida()">+ Refeição</button>
+    <button class="btn ghost sm" style="flex:1" onclick="toggleTreino('${hoje()}')">${d.treino?'Desmarcar':'Treinei!'}</button>
+  </div></div>
+  ${cardRoupa(p)}
+  <h2>Suas medalhas <span class="muted small">${ganhas.length}/${med.length}</span></h2>
+  <div class="card"><div class="medals">${ganhas.slice(-4).reverse().map(m=>`<div class="medal"><div class="m">${m.m}</div><b>${m.t}</b><span>${m.d}</span></div>`).join('')}</div>
+  <button class="btn line sm full" style="margin-top:12px" onclick="ir('progresso')">Ver todas e meu progresso →</button></div>`;
+}
+function addAgua(ml, data){ const p=perfilAtivo(); const k=data||S.diaSel||hoje(); const d=DB.dia(p.id,k); const antes=d.agua; d.agua=Math.max(0,d.agua+ml); DB.salvarDia(p.id,k,d); const mt=metas(p); if(antes<mt.agua && d.agua>=mt.agua) toast('💧 Meta de água batida!'); else toast(ml>0?`+${ml}ml de água`:'Água ajustada'); render(); }
+function toggleTreino(data){ const p=perfilAtivo(); const k=data||S.diaSel||hoje(); const d=DB.dia(p.id,k); d.treino=!d.treino; if(d.treino && !d.min) d.min=50; DB.salvarDia(p.id,k,d); toast(d.treino?'🏋️ Treino registrado!':'Treino desmarcado'); render(); }
+
+/* ---------------- DIÁRIO ---------------- */
+function telaDiario(){
+  const p = perfilAtivo(), mt = metas(p);
+  S.diaSel = S.diaSel || hoje();
+  const k = S.diaSel, d = DB.dia(p.id,k), kc = kcalDoDia(d);
+  const copos = Math.ceil(mt.agua/250), cheios = Math.floor(d.agua/250);
+  return `${topo('Diário')}
+  <div class="daynav"><button onclick="mudaDia(-1)">‹</button><div class="center"><b>${k===hoje()?'Hoje':k===addDias(hoje(),-1)?'Ontem':fmtD(k)}</b><div class="small muted">${fmtDL(k)}</div></div><button onclick="mudaDia(1)" ${k>=hoje()?'disabled style="opacity:.3"':''}>›</button></div>
+  <div class="card"><div class="row between"><h3>💧 Água</h3><b>${n1(d.agua/1000)} / ${n1(mt.agua/1000)} L</b></div>
+    <div class="cups">${Array.from({length:Math.max(copos,cheios)},(_,i)=>`<button class="cup ${i<cheios?'f':''}" onclick="setCopos(${i+1})" title="${(i+1)*250}ml"></button>`).join('')}</div>
+    <div class="small muted">Cada copo = 250ml. Toque no copo para marcar até ele.</div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" onclick="addAgua(250,'${k}')">+250</button><button class="btn sm ghost" onclick="addAgua(500,'${k}')">+500</button><button class="btn sm line" onclick="addAgua(-250,'${k}')">−250</button></div></div>
+  <div class="card"><div class="row between"><h3>🔥 Calorias</h3><b style="color:${kc>mt.kcal*1.1?'var(--bad)':'inherit'}">${kc} / ${mt.kcal}</b></div>
+    <div class="bar" style="margin:10px 0"><i style="width:${Math.min(100,kc/mt.kcal*100)}%"></i></div>
+    <div class="small muted">${kc<mt.kcal?`Ainda cabem <b>${mt.kcal-kc} kcal</b> hoje.`:kc<=mt.kcal*1.1?'Na meta! 👏':'Passou um pouco hoje. Amanhã é outro dia 😉'}</div>
+    ${(d.ref||[]).map((r,i)=>`<div class="li"><div style="flex:1">${esc(r.n)}</div><b>${r.k} kcal</b><button class="x" onclick="delComida(${i})">✕</button></div>`).join('')}
+    <button class="btn ghost full" style="margin-top:10px" onclick="modalComida()">+ Adicionar o que comi</button></div>
+  <div class="card"><div class="row between"><h3>🏋️ Treino</h3>
+    <button class="chip ${d.treino?'':'off'}" onclick="toggleTreino('${k}')">${d.treino?'✓ Treinei':'Não treinei'}</button></div>
+    ${d.treino?`<label>Quanto tempo? (min)</label><input inputmode="numeric" value="${d.min||''}" onchange="setMin(this.value)">
+    <label>O que treinou?</label><input value="${esc(d.tipo||'')}" placeholder="Ex.: perna e glúteo" onchange="setTipo(this.value)">`:''}</div>`;
+}
+function mudaDia(n){ const k=addDias(S.diaSel,n); if(k>hoje()) return; S.diaSel=k; render(); }
+function setCopos(n){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.agua = (Math.floor(d.agua/250)===n) ? (n-1)*250 : n*250; DB.salvarDia(p.id,S.diaSel,d); render(); }
+function setMin(v){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.min=parseInt(v)||0; DB.salvarDia(p.id,S.diaSel,d); toast('Salvo'); }
+function setTipo(v){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.tipo=v; DB.salvarDia(p.id,S.diaSel,d); toast('Salvo'); }
+function delComida(i){ const p=perfilAtivo(); const d=DB.dia(p.id,S.diaSel); d.ref.splice(i,1); DB.salvarDia(p.id,S.diaSel,d); render(); }
+function modalComida(){
+  abrirModal(`<h2 style="margin-top:0">O que você comeu?</h2>
+  <p class="small muted">Toque num item rápido ou escreva o seu.</p>
+  <div class="foodgrid">${COMIDAS.map(([n,k],i)=>`<button class="chip" onclick="addComida(${i})">${esc(n)} · ${k}</button>`).join('')}</div>
+  <h3 style="margin-top:16px">Outro alimento</h3>
+  <div class="grid2"><div><label>Nome</label><input id="c_n" placeholder="Ex.: marmita"></div><div><label>Calorias (kcal)</label><input id="c_k" inputmode="numeric" placeholder="450"></div></div>
+  <button class="btn full" style="margin-top:14px" onclick="addComidaLivre()">Adicionar</button>
+  <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Fechar</button>`);
+}
+function gravarComida(n,k){ const p=perfilAtivo(); const key=S.tab==='inicio'?hoje():(S.diaSel||hoje()); const d=DB.dia(p.id,key); (d.ref ||= []).push({n,k}); DB.salvarDia(p.id,key,d); toast(`+ ${n} (${k} kcal)`); }
+function addComida(i){ gravarComida(COMIDAS[i][0], COMIDAS[i][1]); render(); }
+function addComidaLivre(){ const n=$('#c_n').value.trim()||'Refeição', k=parseInt($('#c_k').value); if(!k||k<0||k>5000){ toast('Coloque as calorias'); return; } gravarComida(n,k); fecharModal(); render(); }
+
+/* ---------------- PROGRESSO ---------------- */
+const METRICAS = {peso:['Peso','kg'], cintura:['Cintura','cm'], quadril:['Quadril','cm'], busto:['Busto','cm'], braco:['Braço','cm'], coxa:['Coxa','cm']};
+function blocoProgresso(p, paraTreinador){
+  const ms = DB.medidas(p.id), mt = metas(p);
+  const camp = S.metrica, pts = ms.filter(m=>m[camp]!=null);
+  const ini = pts[0]?.[camp], fim = pts[pts.length-1]?.[camp], dif = (ini!=null&&fim!=null)? fim-ini : null;
+  const bom = dif==null?null: (camp==='peso'&&p.objetivo==='ganhar') || ['braco'].includes(camp)&&p.objetivo==='ganhar' ? dif>0 : dif<0;
+  return `
+  <div class="grid2">
+    <div class="card kpi"><div class="small muted">Peso atual</div><div class="big">${n1(mt.peso)}<span class="small muted"> kg</span></div><div class="small muted">IMC ${n1(mt.imc)} · ${imcTxt(mt.imc)}</div></div>
+    <div class="card kpi"><div class="small muted">${METRICAS[camp][0]} desde o início</div><div class="big" style="color:${bom==null?'inherit':bom?'var(--ok)':'var(--warn)'}">${dif==null?'—':(dif>0?'+':'')+n1(dif)}<span class="small muted"> ${METRICAS[camp][1]}</span></div><div class="small muted">${pts.length} medição(ões)</div></div>
+  </div>
+  <div class="card"><div class="row wrap" style="gap:6px;margin-bottom:10px">${Object.entries(METRICAS).map(([k,[t]])=>`<button class="chip ${S.metrica===k?'':'off'}" onclick="S.metrica='${k}';render()">${t}</button>`).join('')}</div>
+    <div class="chartbox">${pts.length?'<canvas id="chMed"></canvas>':'<p class="muted center" style="padding-top:80px">Sem medições de '+METRICAS[camp][0].toLowerCase()+' ainda.</p>'}</div></div>
+  <div class="card"><h3>Últimos 14 dias</h3><p class="small muted">Água e calorias em % da meta (100% = bateu).</p><div class="chartbox"><canvas id="chSem"></canvas></div></div>
+  <div class="card"><div class="row between"><h3>Histórico de medidas</h3>${paraTreinador?'':`<button class="btn sm" onclick="modalMedida()">+ Medir</button>`}</div>
+  <div style="overflow-x:auto"><table><tr><th>Data</th><th>Peso</th><th>Cint.</th><th>Quad.</th><th>Roupa</th><th></th></tr>
+  ${ms.slice().reverse().map(m=>{ const t=tamanho(p.sexo,m.cintura,m.quadril); return `<tr><td>${fmtD(m.data)}/${m.data.slice(2,4)}</td><td>${n1(m.peso)}</td><td>${n1(m.cintura)}</td><td>${n1(m.quadril)}</td><td>${t?t.n:'—'}</td><td>${paraTreinador?'':`<button class="x" onclick="delMedida('${m.id}')">✕</button>`}</td></tr>`; }).join('')}</table></div></div>`;
+}
+function desenharGraficos(p){
+  if(typeof Chart==='undefined') return;
+  const ms = DB.medidas(p.id), camp=S.metrica, pts = ms.filter(m=>m[camp]!=null), mt=metas(p);
+  const base = { responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false}, tooltip:{backgroundColor:cor('--ink'),titleColor:cor('--bg'),bodyColor:cor('--bg'),padding:10,cornerRadius:10}},
+    scales:{x:{grid:{display:false},ticks:{color:cor('--muted')}}, y:{grid:{color:cor('--line')},ticks:{color:cor('--muted')}}} };
+  const c1 = $('#chMed');
+  if(c1){
+    const ctx = c1.getContext('2d'); const g = ctx.createLinearGradient(0,0,0,220); g.addColorStop(0,cor('--p')+'55'); g.addColorStop(1,cor('--p')+'00');
+    charts.push(new Chart(c1,{type:'line',data:{labels:pts.map(m=>fmtD(m.data)),datasets:[{label:METRICAS[camp][0]+' ('+METRICAS[camp][1]+')',data:pts.map(m=>m[camp]),borderColor:cor('--p'),backgroundColor:g,fill:true,tension:.35,pointRadius:4,pointBackgroundColor:cor('--p'),borderWidth:3}]},options:base}));
+  }
+  const c2 = $('#chSem');
+  if(c2){
+    const ks = Array.from({length:14},(_,i)=>addDias(hoje(),i-13));
+    const ag = ks.map(k=>Math.round(DB.dia(p.id,k).agua/mt.agua*100));
+    const kc = ks.map(k=>Math.round(kcalDoDia(DB.dia(p.id,k))/mt.kcal*100));
+    charts.push(new Chart(c2,{type:'bar',data:{labels:ks.map(fmtD),datasets:[
+      {label:'Água %',data:ag,backgroundColor:cor('--a'),borderRadius:6},
+      {label:'Calorias %',data:kc,backgroundColor:cor('--p'),borderRadius:6}]},
+      options:{...base,plugins:{...base.plugins,legend:{display:true,labels:{color:cor('--muted'),boxWidth:12}}}}}));
+  }
+}
+function telaProgresso(){
+  const p = perfilAtivo(), med = medalhas(p);
+  return `${topo('Seu progresso')}
+  <button class="btn full" style="margin-bottom:12px" onclick="modalMedida()">📏 Registrar nova medição</button>
+  ${blocoProgresso(p)}
+  ${cardRoupa(p)}
+  <h2>Medalhas <span class="muted small">${med.filter(m=>m.ok).length}/${med.length}</span></h2>
+  <div class="card"><div class="medals">${med.map(m=>`<div class="medal ${m.ok?'':'lock'}"><div class="m">${m.m}</div><b>${m.t}</b><span>${m.d}</span></div>`).join('')}</div></div>`;
+}
+pos.progresso = () => desenharGraficos(perfilAtivo());
+function modalMedida(){
+  const p = perfilAtivo(); const u = DB.medidas(p.id).slice(-1)[0] || {};
+  abrirModal(`<h2 style="margin-top:0">📏 Nova medição</h2>
+  <p class="small muted">Meça de manhã, em jejum, de preferência sempre no mesmo dia da semana. Deixe em branco o que não mediu.</p>
+  <label>Data</label><input id="m_data" type="date" value="${hoje()}" max="${hoje()}">
+  <div class="grid2">
+  ${Object.entries(METRICAS).map(([k,[t,u2]])=>`<div><label>${t} (${u2})</label><input id="m_${k}" inputmode="decimal" placeholder="${u[k]!=null?'último: '+n1(u[k]):''}"></div>`).join('')}
+  </div>
+  <button class="btn full" style="margin-top:16px" onclick="salvarMedida()">Salvar</button>
+  <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>`);
+}
+function salvarMedida(){
+  const p = perfilAtivo(); const m = {data:$('#m_data').value||hoje()};
+  let algum=false; for(const k of Object.keys(METRICAS)){ const v=num($('#m_'+k).value); m[k]=v; if(v!=null) algum=true; }
+  if(!algum){ toast('Preencha pelo menos uma medida'); return; }
+  const antes = medalhas(p).filter(x=>x.ok).length, tAntes = previsaoRoupa(p).atual;
+  DB.addMedida(p.id,m); fecharModal();
+  const depois = medalhas(p).filter(x=>x.ok).length, tDep = previsaoRoupa(p).atual;
+  if(tAntes && tDep && tDep.n<tAntes.n) toast(`👖 Desceu para o número ${tDep.n}!`);
+  else if(depois>antes) toast('🏅 Nova medalha desbloqueada!');
+  else toast('Medição salva!');
+  render();
+}
+function delMedida(id){ if(!confirm('Apagar essa medição?')) return; DB.delMedida(perfilAtivo().id,id); render(); }
+
+/* ---------------- APARELHOS ---------------- */
+function telaAparelhos(){
+  const grupos = ['Todos',...new Set(APARELHOS.map(a=>a.g))];
+  const b = S.busca.toLowerCase();
+  const lista = APARELHOS.filter(a=>(S.filtro==='Todos'||a.g===S.filtro) && (!b || (a.nome+a.mus+a.g).toLowerCase().includes(b)));
+  return `${topo('Guia de aparelhos')}
+  <input placeholder="🔎 Buscar aparelho ou músculo" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizarAparelhos()" id="busca">
+  <div class="row wrap" style="gap:6px;margin:12px 0">${grupos.map(g=>`<button class="chip ${S.filtro===g?'':'off'}" onclick="S.filtro='${g}';render()">${g}</button>`).join('')}</div>
+  <div id="listaAp">${listaAparelhos(lista)}</div>
+  <p class="note">Conteúdo educativo. Antes de começar ou mudar seu treino, procure um profissional de Educação Física registrado no CREF e, se tiver alguma condição de saúde, um médico.</p>`;
+}
+function listaAparelhos(lista){
+  if(!lista.length) return '<p class="muted center">Nada encontrado.</p>';
+  return lista.map(a=>`<details class="card mach"><summary><div class="mi">${ICO[a.ic]}</div><div><h3>${esc(a.nome)}</h3><div class="small muted">${esc(a.mus)}</div></div><span class="arr">›</span></summary>
+    <div style="margin-top:12px"><span class="tag">${a.g}</span>
+    <h3 style="margin-top:10px">Como fazer</h3><ol>${a.passos.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="box">🔧 <b>Ajuste:</b> ${esc(a.ajuste)}</div>
+    <div class="box">⚠️ <b>Erros comuns:</b><ul>${a.erros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="box">💡 <b>Dica:</b> ${esc(a.dica)}</div></div></details>`).join('');
+}
+function atualizarAparelhos(){ const b=S.busca.toLowerCase(); $('#listaAp').innerHTML = listaAparelhos(APARELHOS.filter(a=>(S.filtro==='Todos'||a.g===S.filtro)&&(!b||(a.nome+a.mus+a.g).toLowerCase().includes(b)))); }
+
+/* ---------------- PERFIL ---------------- */
+function telaPerfil(){
+  const p = perfilAtivo(), mt = metas(p);
+  return `${topo('Perfil')}
+  <div class="card row" style="gap:14px"><div class="av" style="width:60px;height:60px;font-size:1.3rem">${esc(iniciais(p.nome))}</div>
+    <div style="flex:1"><h3>${esc(p.nome)}</h3><div class="small muted">${idade(p.nasc)} anos · ${p.altura} cm · ${OBJ[p.objetivo]?.t}</div></div>
+    <button class="btn line sm" onclick="modalEditarPerfil()">Editar</button></div>
+  <h2>Suas metas diárias</h2>
+  <div class="card">
+    <div class="li"><div style="flex:1">🔥 Calorias</div><b>${mt.kcal} kcal</b></div>
+    <div class="li"><div style="flex:1">💧 Água</div><b>${n1(mt.agua/1000)} L</b></div>
+    <div class="li"><div style="flex:1">⚡ Gasto do dia (estimado)</div><b>${mt.gasto} kcal</b></div>
+    <p class="small muted" style="margin-top:8px">${p.metaKcal||p.metaAgua?'Metas ajustadas pelo seu treinador.':'Calorias pela fórmula de Mifflin-St Jeor com seu nível de atividade e objetivo; água = 35 ml por kg. As metas se atualizam quando você registra um peso novo.'}</p>
+  </div>
+  <h2>Aparência</h2>
+  <div class="card"><div class="seg"><button class="${mem.tema!=='neon'?'on':''}" onclick="mem.tema='claro';memSave();render()">☀️ Claro</button><button class="${mem.tema==='neon'?'on':''}" onclick="mem.tema='neon';memSave();render()">🌙 Neon</button></div></div>
+  <h2>Dados</h2>
+  <div class="card">
+    <button class="btn ghost full" onclick="exportar()">⬇️ Fazer backup (arquivo)</button>
+    <button class="btn line full" style="margin-top:8px" onclick="$('#imp').click()">⬆️ Restaurar backup</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importar(this)">
+    <button class="btn line full" style="margin-top:8px" onclick="mem.ativo=null;memSave();render()">🔁 Trocar de perfil</button>
+    <button class="btn line full" style="margin-top:8px" onclick="sair()">← Sair</button>
+  </div>
+  <p class="note">${APP.nome} · versão ${APP.versao}<br>Conteúdo educativo; não substitui avaliação de profissional de Educação Física (CREF), nutricionista ou médico.</p>`;
+}
+function modalEditarPerfil(id){
+  const p = id ? DB.perfil(id) : perfilAtivo();
+  abrirModal(`<h2 style="margin-top:0">Editar perfil</h2>${formPerfil(p,false)}
+  <button class="btn full" style="margin-top:16px" onclick="salvarEdicao('${p.id}')">Salvar</button>
+  <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>`);
+}
+function salvarEdicao(id){ const p=lerFormPerfil(DB.perfil(id)); if(!p) return; DB.salvarPerfil(p); fecharModal(); toast('Perfil atualizado'); render(); }
+
+/* ---------------- TREINADOR ---------------- */
+function resumoAluna(p){
+  const mt = metas(p), ds = DB.dias(p.id), ms = DB.medidas(p.id);
+  const ult = Object.keys(ds).filter(k=>{const d=ds[k]; return d.agua>0||(d.ref||[]).length||d.treino;}).sort().pop();
+  const parado = ult ? difDias(ult, hoje()) : 999;
+  const sete = Array.from({length:7},(_,i)=>DB.dia(p.id, addDias(hoje(),-i)));
+  const aguaPct = Math.round(sete.filter(d=>d.agua>=mt.agua).length/7*100);
+  const kcalPct = Math.round(sete.filter(d=>{const v=kcalDoDia(d); return v>=mt.kcal*.7&&v<=mt.kcal*1.1;}).length/7*100);
+  const treinos = sete.filter(d=>d.treino).length;
+  const pI = ms.find(m=>m.peso!=null)?.peso, pF = ultimaMedida(p.id,'peso');
+  const cI = ms.find(m=>m.cintura!=null)?.cintura, cF = ultimaMedida(p.id,'cintura');
+  const t = tamanho(p.sexo, cF, ultimaMedida(p.id,'quadril'));
+  const ultMed = ms.length ? difDias(ms[ms.length-1].data, hoje()) : 999;
+  let st = {t:'Em dia', c:'ok'};
+  if(parado>=7) st={t:`Sumiu há ${parado>900?'muito tempo':parado+' dias'}`, c:'bad'};
+  else if(parado>=3) st={t:`${parado} dias sem registrar`, c:'warn'};
+  else if(ultMed>=21) st={t:'Medição atrasada', c:'warn'};
+  return {mt, ult, parado, aguaPct, kcalPct, treinos, dPeso:(pI&&pF)?pF-pI:null, dCint:(cI&&cF)?cF-cI:null, t, st, ultMed};
+}
+function telaPainel(){
+  const ps = DB.perfis().filter(p=>p.completo);
+  const rs = ps.map(p=>({p, r:resumoAluna(p)}));
+  const hojeAtivas = rs.filter(x=>x.r.parado===0).length;
+  const sumidas = rs.filter(x=>x.r.parado>=3).length;
+  const mediaAgua = rs.length ? Math.round(rs.reduce((a,x)=>a+x.r.aguaPct,0)/rs.length) : 0;
+  const cmTotal = rs.reduce((a,x)=>a+(x.r.dCint&&x.r.dCint<0?-x.r.dCint:0),0);
+  const b = (S.buscaAl||'').toLowerCase();
+  const lista = rs.filter(x=>!b||x.p.nome.toLowerCase().includes(b)).sort((a,b2)=>b2.r.parado-a.r.parado);
+  return `${topo('Painel do treinador')}
+  <h1>Suas alunas 📋</h1><p class="muted" style="margin-bottom:14px">Quem está firme, quem sumiu e quem precisa de um empurrão.</p>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    <div class="card kpi"><div class="small muted">Alunas</div><div class="big">${rs.length}</div></div>
+    <div class="card kpi"><div class="small muted">Registraram hoje</div><div class="big" style="color:var(--ok)">${hojeAtivas}</div></div>
+    <div class="card kpi"><div class="small muted">3+ dias sem registrar</div><div class="big" style="color:${sumidas?'var(--warn)':'inherit'}">${sumidas}</div></div>
+    <div class="card kpi"><div class="small muted">Água na meta (7 dias)</div><div class="big">${mediaAgua}%</div></div>
+    <div class="card kpi"><div class="small muted">Cm de cintura perdidos</div><div class="big" style="color:var(--p)">${n1(cmTotal)}</div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="row" style="gap:8px"><input placeholder="🔎 Buscar aluna" value="${esc(S.buscaAl||'')}" oninput="S.buscaAl=this.value;render();setTimeout(()=>{const i=document.querySelector('#buscaAl');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)" id="buscaAl"><button class="btn" style="white-space:nowrap" onclick="mem.modo='aluna';novoPerfil(true)">+ Aluna</button></div>
+    ${lista.length?lista.map(({p,r})=>`<div class="li" style="cursor:pointer" onclick="verAluna('${p.id}')">
+      <div class="av">${esc(iniciais(p.nome))}</div>
+      <div style="flex:1;min-width:0"><b>${esc(p.nome)}</b> <span class="tag ${r.st.c}">${r.st.t}</span>
+      <div class="small muted">${OBJ[p.objetivo]?.t} · roupa ${r.t?r.t.n:'—'} · ${r.treinos} treino(s) na semana</div></div>
+      <div class="small" style="text-align:right;white-space:nowrap"><b style="color:${r.dPeso==null?'inherit':(p.objetivo==='ganhar'?r.dPeso>0:r.dPeso<0)?'var(--ok)':'var(--warn)'}">${r.dPeso==null?'—':(r.dPeso>0?'+':'')+n1(r.dPeso)+' kg'}</b><div class="muted">${r.dCint==null?'':(r.dCint>0?'+':'')+n1(r.dCint)+' cm cint.'}</div></div></div>`).join('')
+    :'<p class="muted" style="padding:16px 0">Nenhuma aluna ainda. Toque em <b>+ Aluna</b> para cadastrar alguém na avaliação, ou carregue os dados de exemplo em Ajustes.</p>'}
+  </div>
+  <p class="note">Nesta versão, o painel mostra as alunas cadastradas neste aparelho. Com o banco de dados (próxima etapa), cada aluna usa o app no próprio celular e aparece aqui automaticamente.</p>`;
+}
+function verAluna(id){ mem.ativo=id; memSave(); S.tab='aluna'; render(); }
+function telaAlunaTreinador(){
+  const p = perfilAtivo(); const r = resumoAluna(p);
+  return `${topo('Ficha da aluna')}
+  <button class="btn line sm" onclick="ir('painel')" style="margin-bottom:12px">← Voltar ao painel</button>
+  <div class="card row" style="gap:14px"><div class="av" style="width:56px;height:56px">${esc(iniciais(p.nome))}</div>
+    <div style="flex:1"><h3>${esc(p.nome)} <span class="tag ${r.st.c}">${r.st.t}</span></h3><div class="small muted">${p.sexo==='M'?'Masc.':'Fem.'} · ${idade(p.nasc)} anos · ${p.altura} cm · ${OBJ[p.objetivo]?.t} · ${ATIV[p.atividade]?.t}</div></div>
+    <button class="btn line sm" onclick="modalEditarPerfil('${p.id}')">Editar</button></div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:12px">
+    <div class="card kpi"><div class="small muted">Água na meta (7d)</div><div class="big">${r.aguaPct}%</div></div>
+    <div class="card kpi"><div class="small muted">Calorias na meta (7d)</div><div class="big">${r.kcalPct}%</div></div>
+    <div class="card kpi"><div class="small muted">Treinos (7d)</div><div class="big">${r.treinos}</div></div>
+    <div class="card kpi"><div class="small muted">Última medição</div><div class="big">${r.ultMed>900?'—':r.ultMed+'d'}</div></div>
+  </div>
+  ${cardRoupa(p)}
+  ${blocoProgresso(p,true)}
+  <h2>Ajustes do treinador</h2>
+  <div class="card">
+    <label>💬 Recado (aparece na tela inicial dela)</label>
+    <textarea id="t_rec" rows="3" placeholder="Ex.: Semana passada foi top! Bora focar na água essa semana 💧">${esc(p.recado||'')}</textarea>
+    <div class="grid2"><div><label>Meta de calorias (auto: ${r.mt.kcalAuto})</label><input id="t_kcal" inputmode="numeric" value="${p.metaKcal||''}" placeholder="automática"></div>
+    <div><label>Meta de água ml (auto: ${r.mt.aguaAuto})</label><input id="t_agua" inputmode="numeric" value="${p.metaAgua||''}" placeholder="automática"></div></div>
+    <button class="btn full" style="margin-top:14px" onclick="salvarTreinador()">Salvar ajustes</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="abrirComoAluna()">👀 Abrir o app como ela (para registrar medidas)</button>
+    <button class="btn danger full" style="margin-top:8px" onclick="excluirAluna()">Excluir aluna</button>
+  </div>`;
+}
+pos.aluna = () => desenharGraficos(perfilAtivo());
+function salvarTreinador(){ const p=perfilAtivo(); DB.salvarPerfil({...p, recado:$('#t_rec').value.trim(), metaKcal:parseInt($('#t_kcal').value)||null, metaAgua:parseInt($('#t_agua').value)||null}); toast('Ajustes salvos'); render(); }
+function abrirComoAluna(){ mem.modo='aluna'; S.tab='inicio'; memSave(); render(); toast('Para voltar: Perfil → Sair'); }
+function excluirAluna(){ const p=perfilAtivo(); if(!confirm(`Excluir ${p.nome} e todos os registros dela? Não dá para desfazer.`)) return; DB.excluirPerfil(p.id); S.tab='painel'; render(); }
+function telaConfig(){
+  return `${topo('Ajustes')}
+  <div class="card"><h3>Aparência</h3><div class="seg" style="margin-top:10px"><button class="${mem.tema!=='neon'?'on':''}" onclick="mem.tema='claro';memSave();render()">☀️ Claro</button><button class="${mem.tema==='neon'?'on':''}" onclick="mem.tema='neon';memSave();render()">🌙 Neon</button></div></div>
+  <div class="card"><h3>Dados de exemplo</h3><p class="small muted" style="margin:4px 0 10px">Cria 4 alunas fictícias com 10 semanas de histórico para você mostrar o app funcionando.</p>
+    <button class="btn ghost full" onclick="carregarExemplo(true)">✨ Carregar exemplo</button></div>
+  <div class="card"><h3>Backup</h3>
+    <button class="btn ghost full" style="margin-top:10px" onclick="exportar()">⬇️ Baixar backup</button>
+    <button class="btn line full" style="margin-top:8px" onclick="$('#imp2').click()">⬆️ Restaurar backup</button>
+    <input type="file" id="imp2" accept=".json" style="display:none" onchange="importar(this)">
+    <button class="btn danger full" style="margin-top:8px" onclick="apagarTudo()">Apagar tudo deste aparelho</button></div>
+  <button class="btn line full" style="margin-top:14px" onclick="sair()">← Sair do modo treinador</button>`;
+}
+
+/* ---------------- modal, backup, exemplo ---------------- */
+function abrirModal(h){ $('#sheet').innerHTML=h; $('#modal').classList.add('on'); }
+function fecharModal(){ $('#modal').classList.remove('on'); }
+function exportar(){ const b=new Blob([JSON.stringify(mem,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='parreira-fit-backup-'+hoje()+'.json'; a.click(); }
+function importar(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.perfis) throw 0; if(!confirm('Substituir os dados deste aparelho pelo backup?')) return; mem=d; memSave(); toast('Backup restaurado'); render(); }catch(e){ toast('Arquivo inválido'); } }; r.readAsText(f); }
+function apagarTudo(){ if(!confirm('Apagar TODOS os perfis e registros deste aparelho?')) return; const t=mem.tema; mem={perfis:{},medidas:{},dias:{},ativo:null,modo:null,tema:t}; memSave(); render(); }
+
+function carregarExemplo(ficarTreinador){
+  let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
+  const base = [
+    {nome:'Ana Clara Souza', sexo:'F', nasc:'1996-04-12', altura:163, objetivo:'perder', atividade:'moderada', peso:78, c:88, q:110, ritmo:.45, adesao:.85},
+    {nome:'Juliana Mendes', sexo:'F', nasc:'1990-09-03', altura:168, objetivo:'perder', atividade:'leve', peso:71, c:79, q:103, ritmo:.3, adesao:.7},
+    {nome:'Bruna Ferreira', sexo:'F', nasc:'2001-01-22', altura:160, objetivo:'ganhar', atividade:'intensa', peso:54, c:66, q:92, ritmo:-.15, adesao:.9},
+    {nome:'Rafael Lima', sexo:'M', nasc:'1994-06-30', altura:178, objetivo:'perder', atividade:'moderada', peso:96, c:101, q:108, ritmo:.5, adesao:.45, sumido:5},
+  ];
+  for(const b of base){
+    const id = 'ex_'+b.nome.split(' ')[0].toLowerCase();
+    DB.excluirPerfil(id);
+    DB.salvarPerfil({id, nome:b.nome, sexo:b.sexo, nasc:b.nasc, altura:b.altura, objetivo:b.objetivo, atividade:b.atividade, pesoIni:b.peso, completo:true,
+      recado: b.nome.startsWith('Ana')?'Você está voando! Só falta caprichar na água no fim de semana 💧':''});
+    for(let w=10; w>=0; w--){
+      const k = 10-w, f = 1 + (rnd()-.5)*.25;
+      DB.addMedida(id,{data:addDias(hoje(),-w*7), peso:+(b.peso-b.ritmo*k*f).toFixed(1), cintura:+(b.c-b.ritmo*1.1*k*f).toFixed(1), quadril:+(b.q-b.ritmo*.8*k*f).toFixed(1), busto:null, braco:null, coxa:null});
+    }
+    const p = DB.perfil(id), mt = metas(p);
+    for(let i=60; i>=(b.sumido||0); i--){
+      if(rnd()>b.adesao) continue;
+      const k = addDias(hoje(),-i);
+      const ref = []; let tot = 0, alvo = mt.kcal*(.8+rnd()*.35);
+      while(tot<alvo){ const c = COMIDAS[Math.floor(rnd()*14)]; ref.push({n:c[0],k:c[1]}); tot+=c[1]; }
+      DB.salvarDia(id,k,{agua:Math.round(mt.agua*(.7+rnd()*.5)/250)*250, ref, treino:rnd()<.7, min:40+Math.floor(rnd()*30), tipo:''});
+    }
+  }
+  if(ficarTreinador || mem.modo==='treinador'){ mem.modo='treinador'; S.tab='painel'; }
+  else { mem.modo='aluna'; mem.ativo='ex_ana'; S.tab='inicio'; }
+  memSave(); toast('Dados de exemplo carregados'); render();
+}
+
+/* ---------------- start ---------------- */
+memLoad(); render();
+</script>
+</body>
+</html>
