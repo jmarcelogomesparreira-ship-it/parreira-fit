@@ -25,7 +25,7 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 - **Roupa**: número e letra pela tabela média brasileira (cintura e quadril) e previsão do próximo número pelo ritmo das medidas (ou pelo plano de calorias, quando ainda há poucas medições).
 - **Progresso**: gráficos de peso e medidas, água/calorias dos últimos 14 dias, histórico.
 - **17 medalhas** (água, proteína, calorias, treinos, sequência, quilos, cintura, desceu um número).
-- **Guia de 19 aparelhos**: como fazer, ajuste, erros comuns e dica, com busca e filtro.
+- **Guia de aparelhos com foto e vídeo**: cartões com a foto do aparelho e o vídeo do treinador (YouTube, Instagram ou TikTok) tocando dentro do app, mais como fazer, ajuste, erros comuns e dica. No modo treinador dá para tirar a foto, colar o link do vídeo e criar aparelhos novos.
 - **Painel do treinador**: quem está em dia, quem sumiu, evolução de cada aluna, recado que aparece na tela dela.
 - Tema claro e tema neon; backup em arquivo.
 
@@ -35,6 +35,12 @@ Os dados ficam salvos no navegador do aparelho. Para ver funcionando, toque em *
 1. Crie um repositório `parreira-fit` e envie `index.html`, `README.md` e a pasta `prints`.
 2. Settings → Pages → Branch `main` / root → Save.
 3. Em ~1 minuto o app fica em `https://SEU-USUARIO.github.io/parreira-fit/`. No celular, "Adicionar à tela inicial".
+
+## Como publicar fotos e vídeos dos aparelhos
+1. No app, modo treinador → Aparelhos → toque no aparelho → **✏️ Foto e vídeo**.
+2. Tire a foto e cole o link do vídeo (no YouTube, poste como *Não listado* ou Short).
+3. Toque em **📤 Publicar p/ alunas** → baixe o arquivo de mídias e mande para o Marcelo.
+4. As fotos vão para a pasta `midia/` e os links para o `midia.js`; aí aparecem para todo mundo.
 
 ## Próxima etapa
 Banco de dados (Firebase) com login, para cada aluna usar no próprio celular e aparecer sozinha no painel do treinador. O código já concentra todo acesso a dados no objeto `DB`, então só ele muda.
