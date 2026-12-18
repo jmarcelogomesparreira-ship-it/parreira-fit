@@ -104,6 +104,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p)}
 .corpo{display:block;max-width:100%}
 .bz{fill:url(#gB)}.mz{fill:var(--musc);stroke:var(--edge);stroke-width:.9;stroke-linejoin:round;transition:fill .2s}
 .ov{pointer-events:none}
+.hair{fill:var(--body2)}
 .mz.p{fill:url(#gP)}.mz.s{fill:url(#gS)}.ln{stroke:var(--edge);stroke-width:1;fill:none;opacity:.8}
 .rt{font-size:13px;fill:var(--muted);text-anchor:middle;font-weight:600;font-family:Poppins,sans-serif}
 [data-theme="neon"] .mz.p{filter:drop-shadow(0 0 4px var(--p))}
@@ -842,6 +843,45 @@ const COSTAS = [
   ['panturrilha','M75,306 C70,322 71,344 75,360 C78,368 81,370 83,366 C83,346 83,324 82,308 C80,305 77,304 75,306 Z',6],
   ['panturrilha','M82,308 C84,324 84,346 84,366 C87,370 90,362 90,350 C91,334 90,320 88,312 C86,308 84,307 82,308 Z',-6],
 ];
+
+// ---------- corpo FEMININO (mesma lógica, proporções próprias) ----------
+const SIL_F = 'M100,55 C95,56 93,58 93,61 C88,64 83,65 78,67 C68,69 62,78 61,90 C60,102 59,116 58,130 C56,148 54,168 53,188 C52,198 52,206 54,212 C58,218 63,218 65,212 C66,204 66,196 68,188 C71,168 74,148 76,132 C77,124 78,118 79,112 C81,128 82,140 81,152 C79,164 74,176 71,190 C68,214 68,246 70,274 C71,288 73,298 74,306 C72,328 72,350 74,372 C75,384 76,394 76,400 C74,404 71,408 71,412 C73,416 89,416 92,412 C93,406 91,398 91,390 C92,370 93,346 93,320 C93,310 94,300 95,290 C96,262 98,236 99,216 L100,214 Z';
+const FRENTE_F = [
+  ['trapezio','M100,58 C96,59 93,61 91,63 C87,65 84,66 80,67 C86,69 93,70 100,70 Z',70],
+  ['peito','M99,74 C93,73 88,73 84,74 C79,80 76,88 76,97 C77,106 83,112 90,112 C95,112 98,109 99,106 Z',58],
+  ['ombro','M79,67 C69,68 62,76 61,87 C61,94 61,99 62,103 C66,95 71,88 78,83 C81,79 83,74 83,70 Z',-12],
+  ['biceps','M62,106 C60,115 60,125 61,134 C63,139 67,140 70,138 C72,128 73,117 74,106 C72,100 69,98 66,99 C64,101 63,103 62,106 Z',6],
+  ['antebraco','M60,140 C58,154 56,170 55,186 C55,192 58,194 61,193 C64,180 67,166 70,151 C70,145 67,141 64,140 Z',12],
+  ['obliquos','M85,114 C81,120 80,130 80,140 C80,152 80,164 81,174 C84,184 88,190 91,194 C89,174 88,150 88,128 C88,121 87,117 85,114 Z',-38],
+  ['abdomen','M99,114 C95,114 92,114 90,115 C89,142 90,170 93,195 C95,199 97,201 99,202 Z',0],
+  ['quadriceps','M74,200 C69,224 68,250 70,274 C72,286 76,293 80,295 C80,270 80,240 83,212 C80,206 77,202 74,200 Z',8],
+  ['quadriceps','M83,212 C80,240 80,268 81,290 C84,294 88,293 90,287 C92,262 93,236 93,214 C90,210 86,210 83,212 Z',2],
+  ['quadriceps','M92,252 C93,268 92,284 86,297 C91,298 95,291 95,279 C95,267 94,258 92,252 Z',-25],
+  ['adutores','M99,214 C97,214 96,215 94,216 C95,234 95,252 93,270 C96,264 98,250 99,238 Z',-22],
+  ['tibial','M78,316 C75,336 75,358 78,380 C80,388 84,390 86,388 C86,366 86,342 85,320 C83,314 80,313 78,316 Z',4],
+  ['panturrilha','M86,320 C88,340 90,360 90,380 C92,372 93,350 93,330 C92,322 90,318 86,320 Z',0],
+];
+const COSTAS_F = [
+  ['trapezio','M100,56 C96,57 93,59 91,62 C86,65 82,66 79,68 C83,73 86,79 89,87 C92,97 96,108 100,120 Z',-55],
+  ['ombro','M79,68 C69,68 62,76 61,87 C61,94 61,99 62,103 C66,95 71,88 78,83 C81,79 82,74 82,70 Z',12],
+  ['dorsais','M82,82 C77,92 76,104 77,118 C78,130 81,140 86,148 C90,153 95,155 99,155 L99,126 C96,116 93,105 89,95 C87,89 85,85 82,82 Z',-28],
+  ['triceps','M62,106 C60,115 60,125 61,134 C63,139 67,140 70,138 C72,128 73,117 74,106 C72,100 69,98 66,99 C64,101 63,103 62,106 Z',4],
+  ['antebraco','M60,140 C58,154 56,170 55,186 C55,192 58,194 61,193 C64,180 67,166 70,151 C70,145 67,141 64,140 Z',10],
+  ['lombar','M99,157 C95,157 92,155 89,153 C88,162 88,170 89,176 C92,178 96,179 99,179 Z',0],
+  ['gluteo_medio','M84,158 C78,164 74,174 73,186 C74,192 76,196 78,198 C80,188 84,180 88,176 C87,170 86,164 84,158 Z',-30],
+  ['gluteos','M99,180 C94,179 89,177 86,176 C78,184 72,198 74,212 C77,226 87,232 96,232 C98,232 99,231 99,230 Z',-50],
+  ['posteriores','M76,220 C72,240 71,260 73,280 C75,290 78,296 82,298 C82,272 84,248 86,232 C82,230 79,226 76,220 Z',6],
+  ['posteriores','M86,232 C84,254 84,276 85,298 C90,297 94,290 95,280 C97,262 97,246 96,234 C93,234 89,234 86,232 Z',-4],
+  ['panturrilha','M75,306 C70,322 71,344 75,360 C78,368 81,370 83,366 C83,346 83,324 82,308 C80,305 77,304 75,306 Z',6],
+  ['panturrilha','M82,308 C84,324 84,346 84,366 C87,370 90,362 90,350 C91,334 90,320 88,312 C86,308 84,307 82,308 Z',-6],
+];
+const CORPOS = {
+  M:{sil:SIL, frente:FRENTE, costas:COSTAS, pesc:'M92,44 L92,62 L108,62 L108,44 Z', cab:'', cabC:''},
+  F:{sil:SIL_F, frente:FRENTE_F, costas:COSTAS_F, pesc:'M93,44 L93,62 L107,62 L107,44 Z',
+     cab:'<path class="hair" d="M81,30 C81,12 90,6 100,6 C110,6 119,12 119,30 C119,44 117,54 113,60 L87,60 C83,54 81,44 81,30 Z"/>',
+     cabC:'<path class="hair" d="M83,30 C82,13 91,7 100,7 C109,7 118,13 117,30 C117,44 114,54 110,59 L90,59 C86,54 83,44 83,30 Z"/>'}
+};
+function sexoCorpo(){ if(S.corpo) return S.corpo; const p = mem.modo==='aluna' ? perfilAtivo() : null; return p?.sexo==='M' ? 'M' : 'F'; }
 const MUSC_COSTAS = ['trapezio','dorsais','lombar','gluteos','gluteo_medio','posteriores','triceps','panturrilha'];
 const ANGS = [...new Set([...FRENTE,...COSTAS].map(x=>x[2]))];
 // defs globais: gradientes, fibras (uma por ângulo) e sombreado de volume
@@ -855,28 +895,30 @@ function defsCorpo(){
   ${ANGS.map(a=>`<pattern id="fb${a<0?'m'+(-a):a}" width="2.1" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><path d="M1,0 C1.4,2.7 .6,5.3 1,8" style="stroke:var(--fib);fill:none" stroke-width=".45"/></pattern>`).join('')}
   </defs></svg>`;
 }
-function corpoVista(formas, m, sel, interativo, rotulo){
+function corpoVista(formas, m, sel, interativo, rotulo, B){
+  B = B || CORPOS.M;
   const P = new Set(m.p||[]), Sx = new Set(m.s||[]);
   const cls = id => 'mz' + (P.has(id)||sel===id ? ' p' : Sx.has(id) ? ' s' : '');
   const click = id => interativo ? ` onclick="filtrarMusculo('${id}')" style="cursor:pointer"` : '';
   const ESP = 'transform="translate(200,0) scale(-1,1)"';
   const parte = (id,d,a) => { const fb = 'fb'+(a<0?'m'+(-a):a);
     return [ '', ESP ].map(t=>`<g ${t}${click(id)}><title>${MUSC[id]}</title><path class="${cls(id)}" d="${d}"/><path class="ov" d="${d}" fill="url(#${fb})"/><path class="ov" d="${d}" fill="url(#shH)"/><path class="ov" d="${d}" fill="url(#shD)"/></g>`).join(''); };
-  const costas = formas===COSTAS;
+  const costas = formas===B.costas;
   return `<g>
-    <path class="bz" d="${SIL}"/><path class="bz" d="${SIL}" ${ESP}/>
-    <path class="bz" d="M92,44 L92,62 L108,62 L108,44 Z"/><ellipse class="bz" cx="100" cy="30" rx="16" ry="20"/>
+    <path class="bz" d="${B.sil}"/><path class="bz" d="${B.sil}" ${ESP}/>
+    ${costas?'':B.cab}<path class="bz" d="${B.pesc}"/><ellipse class="bz" cx="100" cy="30" rx="${B===CORPOS.F?15:16}" ry="${B===CORPOS.F?19:20}"/>${costas?B.cabC:''}
     ${formas.map(([id,d,a])=>parte(id,d,a)).join('')}
     ${!costas?'<path class="ln" d="M90,130 H110 M90,150 H110 M90,170 H110 M100,72 V104 M100,112 V200"/>':'<path class="ln" d="M100,114 V182"/>'}
     ${rotulo?`<text x="100" y="436" class="rt">${rotulo}</text>`:''}
   </g>`;
 }
 function corpoSVG(m, o={}){
-  const vista = o.vista || 'ambos';
-  if(vista==='frente') return `<svg class="corpo" viewBox="40 4 120 416">${corpoVista(FRENTE,m,o.sel,o.interativo)}</svg>`;
-  if(vista==='costas') return `<svg class="corpo" viewBox="40 4 120 416">${corpoVista(COSTAS,m,o.sel,o.interativo)}</svg>`;
-  return `<svg class="corpo" viewBox="30 0 360 444"><g>${corpoVista(FRENTE,m,o.sel,o.interativo,'Frente')}</g><g transform="translate(190,0)">${corpoVista(COSTAS,m,o.sel,o.interativo,'Costas')}</g></svg>`;
+  const vista = o.vista || 'ambos', B = CORPOS[o.sexo || sexoCorpo()];
+  if(vista==='frente') return `<svg class="corpo" viewBox="40 2 120 418">${corpoVista(B.frente,m,o.sel,o.interativo,'',B)}</svg>`;
+  if(vista==='costas') return `<svg class="corpo" viewBox="40 2 120 418">${corpoVista(B.costas,m,o.sel,o.interativo,'',B)}</svg>`;
+  return `<svg class="corpo" viewBox="30 0 360 444"><g>${corpoVista(B.frente,m,o.sel,o.interativo,'Frente',B)}</g><g transform="translate(190,0)">${corpoVista(B.costas,m,o.sel,o.interativo,'Costas',B)}</g></svg>`;
 }
+function trocarCorpo(sx){ S.corpo = sx; const y=window.scrollY; render(); window.scrollTo(0,y); }
 function melhorVista(m){ const t=[...(m.p||[])]; const c=t.filter(x=>MUSC_COSTAS.includes(x)).length; return c > t.length-c ? 'costas' : 'frente'; }
 
 /* ---------------- APARELHOS (com foto e vídeo) ---------------- */
@@ -913,6 +955,7 @@ function telaAparelhos(){
     <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" style="flex:1;background:rgba(255,255,255,.25)" onclick="editarAparelho()">+ Novo aparelho</button><button class="btn sm" style="flex:1;background:rgba(255,255,255,.25)" onclick="modalPublicar()">📤 Publicar p/ alunas</button></div></div>`:''}
   <div class="card mapa"><div class="row between"><h3>Qual músculo você quer treinar?</h3>${S.musc?`<button class="chip" onclick="filtrarMusculo(null)">${esc(MUSC[S.musc])} ✕</button>`:''}</div>
     <p class="small muted">Toque no músculo do boneco para ver os aparelhos que trabalham ele.</p>
+    <div class="seg" style="max-width:220px;margin:10px auto 4px"><button class="${sexoCorpo()==='F'?'on':''}" onclick="trocarCorpo('F')">♀ Mulher</button><button class="${sexoCorpo()==='M'?'on':''}" onclick="trocarCorpo('M')">♂ Homem</button></div>
     ${corpoSVG({p:[],s:[]},{interativo:true, sel:S.musc})}</div>
   <input placeholder="🔎 Buscar aparelho ou músculo" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizarAparelhos()" id="busca" style="margin-top:12px">
   <div class="row wrap" style="gap:6px;margin:12px 0">${grupos.map(g=>`<button class="chip ${S.filtro===g?'':'off'}" onclick="S.filtro='${g}';render()">${g}</button>`).join('')}</div>
