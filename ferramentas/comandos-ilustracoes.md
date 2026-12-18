@@ -3,7 +3,9 @@
 Como usar: cole um comando por vez no ChatGPT (ou Gemini). Para todas ficarem com a mesma cara, gere todas **na mesma conversa** e, a partir da 2ª, escreva antes: *"Mesmo estilo da imagem anterior."*
 Salve cada imagem com o nome indicado e mande para o Marcelo. `-f` = versão feminina, `-m` = versão masculina.
 
-Já feita: `elevacao-pelvica-hip-thrust-f` ✅
+Já feitas: hip thrust, leg press e extensora (femininas) ✅ — refazer com o top esportivo para corrigir o busto.
+
+**Versões femininas:** o comando agora pede **top esportivo**, porque na anatomia sem pele o seio não é músculo (a IA estava desenhando fibras no busto).
 
 ## 1. Leg press 45°
 
@@ -19,6 +21,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: quadríceps e glúteo máximo.
 Destaque em VERMELHO CLARO os músculos que ajudam: posteriores de coxa e adutores.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -63,6 +66,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: quadríceps.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
 
@@ -105,6 +109,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: posteriores de coxa.
 Destaque em VERMELHO CLARO os músculos que ajudam: panturrilhas.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -149,6 +154,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: glúteo médio (lateral do quadril).
 Destaque em VERMELHO CLARO os músculos que ajudam: glúteo máximo.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -193,6 +199,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: adutores (parte interna da coxa).
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
 
@@ -235,6 +242,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: glúteo máximo.
 Destaque em VERMELHO CLARO os músculos que ajudam: posteriores de coxa.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -279,6 +287,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: glúteo máximo.
 Destaque em VERMELHO CLARO os músculos que ajudam: posteriores de coxa.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -323,6 +332,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: panturrilhas.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
 
@@ -365,6 +375,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: dorsais (latíssimo do dorso).
 Destaque em VERMELHO CLARO os músculos que ajudam: bíceps, trapézio e parte de trás dos ombros.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -409,6 +420,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: dorsais e trapézio (meio das costas).
 Destaque em VERMELHO CLARO os músculos que ajudam: bíceps e parte de trás dos ombros.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -453,6 +465,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: peitoral.
 Destaque em VERMELHO CLARO os músculos que ajudam: ombros (parte da frente) e tríceps.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -497,6 +510,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: peitoral.
 Destaque em VERMELHO CLARO os músculos que ajudam: ombros (parte da frente).
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -541,6 +555,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: ombros (deltoides).
 Destaque em VERMELHO CLARO os músculos que ajudam: tríceps e trapézio.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -585,6 +600,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: ombros (deltoide lateral).
 Destaque em VERMELHO CLARO os músculos que ajudam: trapézio.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -629,6 +645,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: bíceps.
 Destaque em VERMELHO CLARO os músculos que ajudam: antebraços.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -673,6 +690,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: tríceps.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
 
@@ -715,6 +733,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: abdômen (reto abdominal).
 Destaque em VERMELHO CLARO os músculos que ajudam: oblíquos e lombar.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -759,6 +778,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: quadríceps e panturrilhas.
 Destaque em VERMELHO CLARO os músculos que ajudam: glúteos e posteriores de coxa.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
@@ -803,6 +823,7 @@ Vista lateral 3/4, corpo inteiro visível.
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
 em cinza-claro neutro, desenho realista com sombreado suave.
 Cabelo preso em rabo de cavalo, em cinza.
+Usando um top esportivo cinza-escuro liso cobrindo o busto (o busto NÃO tem fibras musculares; só o peitoral, por baixo, é músculo).
 Destaque em VERMELHO VIVO os músculos principais: quadríceps.
 Destaque em VERMELHO CLARO os músculos que ajudam: glúteos, posteriores de coxa e panturrilhas.
 Aparelho/equipamento realista, em cinza e preto. Tênis pretos.
