@@ -294,7 +294,7 @@ Formato quadrado (1:1), alta resolução.
 Crie uma ilustração anatômica de academia, no estilo de atlas de musculação
 (como as ilustrações de exercícios com músculos destacados em vermelho).
 
-Cena: um homem atlético fazendo ELEVAÇÃO PÉLVICA (HIP THRUST): costas apoiados num banco, barra em cima do quadril, pés no chão, quadril no ponto mais alto do movimento.
+Cena: um homem atlético fazendo ELEVAÇÃO PÉLVICA (HIP THRUST): costas apoiadas num banco, barra em cima do quadril, pés no chão, quadril no ponto mais alto do movimento.
 Vista lateral 3/4, corpo inteiro visível.
 
 Estilo do corpo: figura anatômica sem pele, músculos com fibras visíveis,
