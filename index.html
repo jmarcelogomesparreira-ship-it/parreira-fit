@@ -190,6 +190,18 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 .bola.on{box-shadow:0 0 0 3px var(--p)}
 @keyframes piscar{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .avolhos{transform-origin:70px 46px;animation:piscar 4s infinite}
+.wizdots{display:flex;gap:5px;margin:8px 0}.wizdots i{flex:1;height:5px;border-radius:9px;background:var(--line)}.wizdots i.ok{background:var(--ok)}.wizdots i.on{background:var(--p)}
+.wizfig{max-width:150px;margin:0 auto}.wizbal{font-size:4.5rem;text-align:center;padding:30px 0}
+.wizin{display:flex;align-items:center;gap:8px;margin-top:10px}.wizin input{font-size:1.8rem;font-weight:800;text-align:center}.wizin span{font-weight:700;color:var(--muted)}
+@keyframes fitap{0%,100%{opacity:1}50%{opacity:.55}}.fita{animation:fitap 1.2s infinite}
+.comp{margin-top:8px}.compv{font-size:2.2rem;font-weight:800;line-height:1}.compv small{font-size:1rem}
+.cbar{position:relative;height:12px;border-radius:99px;overflow:hidden;margin-top:10px;background:var(--line)}.cbar span{position:absolute;top:0;bottom:0;opacity:.75}
+.cbar i{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--card)}
+.cmini{background:var(--soft);border-radius:12px;padding:8px 10px}.cmini b{display:block;font-size:1.05rem}.cmini span{font-size:.72rem;color:var(--muted)}
+.okc{color:var(--ok)}.warnc{color:var(--warn)}
+.medgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.medgrid div{background:var(--soft);border-radius:12px;padding:8px 10px}.medgrid span{display:block;font-size:.72rem;color:var(--muted)}.medgrid b{font-size:1.05rem}.medgrid small{font-size:.7rem;color:var(--muted)}
+.medgrid .vazio{opacity:.55}
 .note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
 .daynav button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
@@ -270,7 +282,8 @@ function ultimaMedida(id, campo){ const ms=DB.medidas(id).filter(m=>m[campo]!=nu
 function metas(p){
   const peso = ultimaMedida(p.id,'peso') || p.pesoIni || 70;
   const alt = p.altura || 165, ida = idade(p.nasc);
-  const tmb = 10*peso + 6.25*alt - 5*ida + (p.sexo==='M' ? 5 : -161);
+  const comp = composicao(p);
+  const tmb = comp ? 370 + 21.6*comp.magra : 10*peso + 6.25*alt - 5*ida + (p.sexo==='M' ? 5 : -161);
   const gasto = tmb * fatorAtividade(p);
   let kcal = gasto * (OBJ[p.objetivo]?.f || 1);
   const piso = p.sexo==='M' ? 1500 : 1200;
@@ -283,7 +296,7 @@ function metas(p){
   const prot = Math.round(peso*fp.min), protMax = Math.round(peso*fp.max);
   const gord = Math.round(kcalF*0.25/9);
   const carb = Math.max(0, Math.round((kcalF - (prot+protMax)/2*4 - gord*9)/4));
-  return { peso, tmb:Math.round(tmb), gasto:Math.round(gasto), kcal: kcalF, agua: p.metaAgua || agua, kcalAuto:kcal, aguaAuto:agua, imc: peso/((alt/100)**2), prot, protMax, protGkg:fp, carb, gord };
+  return { peso, tmb:Math.round(tmb), gasto:Math.round(gasto), kcal: kcalF, agua: p.metaAgua || agua, kcalAuto:kcal, aguaAuto:agua, imc: peso/((alt/100)**2), formula: comp?'Katch-McArdle (usa sua massa magra)':'Mifflin-St Jeor', prot, protMax, protGkg:fp, carb, gord };
 }
 function macrosDoDia(d){ return (d.ref||[]).reduce((a,r)=>({c:a.c+(+r.c||0), p:a.p+(+r.p||0), g:a.g+(+r.g||0)}),{c:0,p:0,g:0}); }
 function barrasMacro(m, mt, semProt){
@@ -559,12 +572,9 @@ function formPerfil(p, comMedidas){
     <div class="grid2"><div><label>Nascimento</label><input id="f_nasc" type="date" value="${esc(p.nasc||'')}"></div>
     <div><label>Altura (cm)</label><input id="f_alt" inputmode="decimal" value="${esc(p.altura||'')}" placeholder="165"></div></div>
     ${comMedidas ? `
-    <h2>Suas medidas de hoje</h2>
-    <p class="small muted">Use uma fita métrica, sem apertar. Cintura: na parte mais fina da barriga. Quadril: na parte mais larga do bumbum.</p>
-    <div class="grid2"><div><label>Peso (kg)</label><input id="f_peso" inputmode="decimal" placeholder="68,5"></div>
-    <div><label>Cintura (cm)</label><input id="f_cint" inputmode="decimal" placeholder="78"></div>
-    <div><label>Quadril (cm)</label><input id="f_quad" inputmode="decimal" placeholder="102"></div>
-    <div><label>Busto/peito (cm) <span class="muted">opcional</span></label><input id="f_bust" inputmode="decimal"></div></div>`:''}
+    <h2>Peso de hoje</h2>
+    <label>Peso (kg)</label><input id="f_peso" inputmode="decimal" placeholder="68,5">
+    <p class="small muted" style="margin-top:8px">📏 Separe uma <b>fita métrica</b> (de costura): na próxima tela o app te guia, medida por medida, com o desenho de onde passar a fita. Leva uns 2 minutos.</p>`:''}
     <h2>Seu perfil no app</h2>
     <div class="grid2"><div><label>Apelido (aparece no ranking)</label><input id="f_apel" value="${esc(p.apelido||'')}" placeholder="Ex.: Aninha"></div>
     <div><label>Academia</label><select id="f_acad">${ACADEMIAS.map(a=>`<option ${(p.academia||'')===a?'selected':''}>${a}</option>`).join('')}</select></div></div>
@@ -596,11 +606,10 @@ function lerFormPerfil(p){
 function salvarCadastro(){
   const p = lerFormPerfil(perfilAtivo()); if(!p) return;
   const peso = num($('#f_peso').value); if(!peso || peso<30 || peso>300){ toast('Coloque o peso em kg'); return; }
-  const m = {data:hoje(), peso, cintura:num($('#f_cint').value), quadril:num($('#f_quad').value), busto:num($('#f_bust').value)};
   DB.salvarPerfil({...p, pesoIni:peso, completo:true});
-  DB.addMedida(p.id, m);
-  if(S.voltaTreinador){ mem.modo='treinador'; S.voltaTreinador=false; S.tab='aluna'; memSave(); toast('Aluna cadastrada!'); render(); return; }
-  S.tab='inicio'; toast('Perfil criado! 🎉'); render();
+  gravarMedidaDoDia(p.id, hoje(), {peso});
+  if(S.voltaTreinador){ mem.modo='treinador'; S.voltaTreinador=false; S.tab='aluna'; memSave(); render(); modalMedidaGuiada(true); return; }
+  S.tab='inicio'; render(); modalMedidaGuiada(true);
 }
 function cancelarCadastro(){
   const p = perfilAtivo(); if(p && !p.completo) DB.excluirPerfil(p.id);
@@ -746,6 +755,16 @@ function avatarSVG(p, md, opt={}){
     : L.estilo==='topete' ? `<path d="M${X-30},40 C${X-32},14 ${X-6},2 ${X+14},8 C${X+30},10 ${X+34},24 ${X+30},40 C${X+22},28 ${X+4},22 ${X-14},26 C${X-22},30 ${X-28},34 ${X-30},40Z" fill="${cab}"/>`
     : `<path d="M${X-30},40 C${X-34},-2 ${X+34},-2 ${X+30},40 C${X+20},28 ${X-20},26 ${X-30},40Z" fill="${cab}"/>`;
   const topH = F ? 108 : 138; // top cropped (F) ou regata (M)
+  let fita = '';
+  if(opt.fita){
+    const fy = {pescoco:[73,8.5], busto:[97,B+1.5], cintura:[F?119:126,W+1.5], quadril:[140,H+1.5]}[opt.fita];
+    const tira = (cx,cy,w,ang) => `<g class="fita" transform="rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})"><rect x="${(cx-w).toFixed(1)}" y="${(cy-3.2).toFixed(1)}" width="${(w*2).toFixed(1)}" height="6.4" rx="3" fill="#facc15" stroke="#a16207" stroke-width="1"/>${Array.from({length:Math.floor(w/3)},(_,i)=>`<line x1="${(cx-w+3+i*6).toFixed(1)}" y1="${(cy-3).toFixed(1)}" x2="${(cx-w+3+i*6).toFixed(1)}" y2="${(cy-.5).toFixed(1)}" stroke="#a16207" stroke-width=".8"/>`).join('')}</g>`;
+    if(fy) fita = tira(X, fy[0], fy[1], 0);
+    else if(opt.fita==='braco'){ const [a,b]=ombro(-1),[c,d]=cot(-1),[e,f]=mao(-1), t=.38;
+      const px=(1-t)**2*a+2*(1-t)*t*c+t*t*e, py=(1-t)**2*b+2*(1-t)*t*d+t*t*f, dx=2*(1-t)*(c-a)+2*t*(e-c), dy=2*(1-t)*(d-b)+2*t*(f-d);
+      fita = tira(px, py, arm+3, Math.atan2(dy,dx)*180/Math.PI-90); }
+    else if(opt.fita==='coxa'){ fita = tira(X-H*0.47, 164, th*0.98+2, -4); }
+  }
   return `<svg class="avsvg" viewBox="0 0 140 250" role="img" aria-label="Avatar">
   <defs><clipPath id="${id}t"><path d="${torso}"/></clipPath>
   <radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(40,20,60,.22)"/><stop offset="1" stop-color="rgba(40,20,60,0)"/></radialGradient></defs>
@@ -774,6 +793,7 @@ function avatarSVG(p, md, opt={}){
   ${cabeloFrente}
   ${F && L.estilo==='rabo' ? `<rect x="${X+19}" y="26" width="6" height="5" rx="2" transform="rotate(30 ${X+22} 28)" fill="${top}"/>`:''}
   ${opt.estrela?`<text x="${X+30}" y="18" font-size="16">✨</text>`:''}
+  ${fita}
   </svg>`;
 }
 
@@ -850,6 +870,141 @@ function modalLook(){
 }
 function prevLook(){ const p = perfilAtivo(); $('#lk_prev').innerHTML = avatarSVG({...p, look:S.look}, medidasAtuais(p), {feliz:true}); }
 function salvarLook(){ const p=perfilAtivo(); DB.salvarPerfil({...p, look:S.look}); fecharModal(); toast('Avatar atualizado! ✨'); render(); }
+
+/* ---------- MEDIÇÃO GUIADA (fita métrica) + COMPOSIÇÃO CORPORAL ---------- */
+function guiaMedidas(sexo){
+  const F = sexo!=='M';
+  return [
+    {k:'peso', t:'Peso', u:'kg', ico:'⚖️', serve:'Calorias, água, proteína, IMC e o avatar.', dica:'De manhã, em jejum, depois de ir ao banheiro e com pouca roupa. Sempre na mesma balança.'},
+    {k:'pescoco', t:'Pescoço', u:'cm', serve:'Entra na conta do % de gordura (método da Marinha americana).', dica:'Logo abaixo do gogó, com a fita um pouco inclinada pra frente. Olhe reto e deixe os ombros soltos.'},
+    {k:'busto', t:F?'Busto':'Peito', u:'cm', serve:'Desenha o avatar e ajuda no tamanho da roupa de cima.', dica:F?'Na parte mais cheia do busto, com sutiã sem bojo. A fita fica reta nas costas.':'Na altura dos mamilos, braços soltos, depois de soltar o ar.'},
+    {k:'cintura', t:'Cintura', u:'cm', serve:'A mais importante: roupa, % de gordura e risco à saúde.', dica:F?'Na parte mais fina da barriga, geralmente um pouco acima do umbigo. Solte o ar e não encolha a barriga.':'Na altura do umbigo. Solte o ar e não encolha a barriga.'},
+    {k:'quadril', t:'Quadril', u:'cm', opc:!F, serve:F?'Número da calça e % de gordura.':'Desenha o avatar e a relação cintura/quadril.', dica:'Na parte mais larga do bumbum, com os pés juntos.'},
+    {k:'braco', t:'Braço', u:'cm', opc:true, serve:'Mostra o músculo crescendo (mesmo quando o peso não muda).', dica:'Braço direito solto ao lado do corpo, no meio entre o ombro e o cotovelo.'},
+    {k:'coxa', t:'Coxa', u:'cm', opc:true, serve:'Mostra o músculo da perna e a coxa afinando.', dica:'Coxa direita, logo abaixo do bumbum (parte mais grossa), com o peso nas duas pernas.'}
+  ];
+}
+function medidaNaData(pid, data){ return (mem.medidas[pid]||[]).find(m=>m.data===data); }
+function gravarMedidaDoDia(pid, data, vals){
+  const m = medidaNaData(pid, data);
+  if(m){ for(const [k,v] of Object.entries(vals)) if(v!=null) m[k]=v; memSave(); }
+  else DB.addMedida(pid, {data, ...vals});
+}
+function modalMedidaGuiada(cadastro){
+  const p = perfilAtivo(), G = guiaMedidas(p.sexo);
+  const hojeM = medidaNaData(p.id, hoje()) || {};
+  S.wiz = {i: cadastro?1:0, cadastro:!!cadastro, vals:{...Object.fromEntries(G.map(g=>[g.k, hojeM[g.k]??null]))}};
+  passoMedida();
+}
+function passoMedida(){
+  const p = perfilAtivo(), G = guiaMedidas(p.sexo), W = S.wiz;
+  if(W.i >= G.length) return resumoMedida();
+  const g = G[W.i], ult = ultimaMedida(p.id, g.k), v = W.vals[g.k];
+  const md = medidasAtuais(p);
+  abrirModal(`<div class="wiz">
+    <div class="row between small muted"><span>📏 Medição guiada · ${W.i+1} de ${G.length}</span><a href="#" style="color:var(--p)" onclick="event.preventDefault();fecharModal();modalMedida()">digitar tudo de uma vez</a></div>
+    <div class="wizdots">${G.map((x,i)=>`<i class="${i<W.i?'ok':i===W.i?'on':''}"></i>`).join('')}</div>
+    <div class="wizfig">${g.k==='peso'?'<div class="wizbal">⚖️</div>':avatarSVG(p, md, {fita:g.k})}</div>
+    <h2 style="margin:4px 0 2px">${g.t}${g.opc?' <span class="tag">opcional</span>':''}</h2>
+    <p class="small"><b>Como medir:</b> ${g.dica}</p>
+    <p class="small muted" style="margin-top:4px"><b>Pra que serve:</b> ${g.serve}</p>
+    <div class="wizin"><input id="wz_v" inputmode="decimal" value="${v!=null?n1(v):''}" placeholder="${ult!=null?'último: '+n1(ult):'ex.: '+({peso:70,pescoco:33,busto:92,cintura:78,quadril:100,braco:28,coxa:55}[g.k])}" onkeydown="if(event.key==='Enter')proxMedida(1)"><span>${g.u}</span></div>
+    <div class="row" style="gap:8px;margin-top:14px">
+      ${W.i>(W.cadastro?1:0)?`<button class="btn line" onclick="proxMedida(-1)">‹</button>`:''}
+      <button class="btn ghost" style="flex:1" onclick="$('#wz_v').value='';proxMedida(1)">Pular</button>
+      <button class="btn" style="flex:2" onclick="proxMedida(1)">${W.i===G.length-1?'Ver resultado':'Próxima ›'}</button></div>
+    <p class="note">Fita firme, sem apertar a pele. Meça 2 vezes e use a média.</p></div>`);
+  setTimeout(()=>$('#wz_v')?.focus({preventScroll:true}), 50);
+}
+function proxMedida(d){
+  const p = perfilAtivo(), G = guiaMedidas(p.sexo), W = S.wiz, g = G[W.i];
+  if(g && d>0){
+    const v = num($('#wz_v').value);
+    const lim = g.k==='peso'?[30,300]:g.k==='pescoco'?[20,70]:g.k==='braco'?[15,70]:g.k==='coxa'?[30,100]:[40,200];
+    if(v!=null && (v<lim[0]||v>lim[1])){ toast(`${g.t}: confira o valor (${g.u})`); return; }
+    W.vals[g.k] = v;
+  }
+  W.i = Math.max(W.cadastro?1:0, W.i+d); passoMedida();
+}
+function resumoMedida(){
+  const p = perfilAtivo(), W = S.wiz, v = W.vals;
+  const preenchidas = Object.values(v).filter(x=>x!=null).length;
+  const c = composicao(p, {...ultimasMedidas(p), ...Object.fromEntries(Object.entries(v).filter(([,x])=>x!=null))});
+  abrirModal(`<h2 style="margin-top:0">✅ Medidas de hoje</h2>
+  <div class="card" style="box-shadow:none;border:1.5px solid var(--line)">${guiaMedidas(p.sexo).map(g=>`<div class="li"><div style="flex:1">${g.t}</div><b>${v[g.k]!=null?n1(v[g.k])+' '+g.u:'<span class="muted">—</span>'}</b></div>`).join('')}</div>
+  ${c?blocoComposicao(p,c):`<p class="small muted">Com <b>pescoço</b>, <b>cintura</b>${p.sexo!=='M'?' e <b>quadril</b>':''} o app calcula seu % de gordura.</p>`}
+  <button class="btn full" style="margin-top:14px" onclick="salvarMedidaGuiada()" ${preenchidas?'':'disabled'}>Salvar medidas</button>
+  <button class="btn line full" style="margin-top:8px" onclick="S.wiz.i=${guiaMedidas(p.sexo).length-1};passoMedida()">‹ Voltar</button>`);
+}
+function salvarMedidaGuiada(){
+  const p = perfilAtivo(), tAntes = previsaoRoupa(p).atual, antes = medalhas(p).filter(x=>x.ok).length;
+  gravarMedidaDoDia(p.id, hoje(), S.wiz.vals);
+  fecharModal();
+  const tDep = previsaoRoupa(p).atual, depois = medalhas(p).filter(x=>x.ok).length;
+  if(tAntes && tDep && tDep.n<tAntes.n) toast(`👖 Desceu para o número ${tDep.n}!`);
+  else if(depois>antes) toast('🏅 Nova medalha desbloqueada!');
+  else toast(S.wiz.cadastro?'Perfil pronto! 🎉':'Medidas salvas! 📏');
+  render();
+}
+
+/* % de gordura pelo método da Marinha dos EUA (só fita métrica) */
+function ultimasMedidas(p){ const o={}; for(const k of ['peso','pescoco','busto','cintura','quadril','braco','coxa']) o[k]=ultimaMedida(p.id,k); if(o.peso==null) o.peso=p.pesoIni||null; return o; }
+const FAIXAS_GORD = { F:[[10,'Essencial'],[14,'Atleta'],[21,'Fitness'],[25,'Média'],[32,'Acima da média'],[99,'Alto']],
+                      M:[[2,'Essencial'],[6,'Atleta'],[14,'Fitness'],[18,'Média'],[25,'Acima da média'],[99,'Alto']] };
+function classeGord(sexo, bf){ const T = FAIXAS_GORD[sexo==='M'?'M':'F']; let c=T[0][1]; for(const [lim,t] of T){ if(bf>=lim) c=t; } return c; }
+function composicao(p, m){
+  m = m || ultimasMedidas(p);
+  const alt = p.altura, F = p.sexo!=='M';
+  if(!alt || m.cintura==null || m.pescoco==null || (F && m.quadril==null) || m.peso==null) return null;
+  const L = Math.log10;
+  const base = F ? m.cintura + m.quadril - m.pescoco : m.cintura - m.pescoco;
+  if(base<=0) return null;
+  let bf = F ? 495/(1.29579 - 0.35004*L(base) + 0.22100*L(alt)) - 450
+             : 495/(1.0324 - 0.19077*L(base) + 0.15456*L(alt)) - 450;
+  if(!isFinite(bf)) return null;
+  bf = Math.max(3, Math.min(60, bf));
+  const gorda = m.peso*bf/100, magra = m.peso - gorda;
+  const whtr = m.cintura/alt, rcq = m.quadril ? m.cintura/m.quadril : null;
+  return {bf, gorda, magra, classe:classeGord(p.sexo,bf), whtr, rcq, rcqRisco: rcq!=null && rcq > (F?0.85:0.90), peso:m.peso};
+}
+function blocoComposicao(p, c){
+  const F = p.sexo!=='M', T = FAIXAS_GORD[F?'F':'M'], max = F?45:40;
+  const cores = ['#60a5fa','#10b981','#22c55e','#f59e0b','#f97316','#e11d48'];
+  const seg = T.map(([lim],i)=>{ const ini = i?T[i-1][0]:0, fim = Math.min(max, T[i+1]?.[0] ?? max); return `<span style="left:${ini/max*100}%;width:${Math.max(0,fim-ini)/max*100}%;background:${cores[i]}"></span>`; }).slice(0,T.length).join('');
+  const pos = Math.min(98, c.bf/max*100);
+  return `<div class="comp">
+    <div class="row between"><div><div class="small muted">Gordura corporal</div><div class="compv">${n1(c.bf)}<small>%</small></div></div>
+      <span class="tag ${['Essencial','Atleta','Fitness'].includes(c.classe)?'ok':c.classe==='Média'?'':'warn'}">${c.classe}</span></div>
+    <div class="cbar">${seg}<i style="left:${pos}%"></i></div>
+    <div class="row between small muted" style="margin-top:3px"><span>0%</span><span>${max}%</span></div>
+    <div class="grid2" style="margin-top:10px;gap:8px">
+      <div class="cmini"><b>${n1(c.magra)} kg</b><span>massa magra</span></div>
+      <div class="cmini"><b>${n1(c.gorda)} kg</b><span>gordura</span></div>
+      <div class="cmini"><b class="${c.whtr<0.5?'okc':'warnc'}">${(Math.round(c.whtr*100)/100).toLocaleString('pt-BR')}</b><span>cintura ÷ altura ${c.whtr<0.5?'(ok, abaixo de 0,5)':'(ideal abaixo de 0,5)'}</span></div>
+      <div class="cmini"><b class="${c.rcq==null?'':c.rcqRisco?'warnc':'okc'}">${c.rcq==null?'—':(Math.round(c.rcq*100)/100).toLocaleString('pt-BR')}</b><span>cintura ÷ quadril ${c.rcq==null?'':c.rcqRisco?`(acima de ${F?'0,85':'0,90'})`:'(ok)'}</span></div>
+    </div>
+    <p class="note" style="margin-top:8px">Método da Marinha americana (só fita métrica), margem de uns 3 pontos pra mais ou pra menos. O que vale é a tendência: medir sempre do mesmo jeito.</p></div>`;
+}
+function cardComposicao(p, paraTreinador){
+  const c = composicao(p);
+  const F = p.sexo!=='M';
+  if(!c) return `<div class="card"><h3>🧬 Composição corporal</h3><p class="small muted" style="margin-top:6px">Meça <b>pescoço</b>, <b>cintura</b>${F?' e <b>quadril</b>':''} com a fita para ver o % de gordura e a massa magra.</p>
+    ${paraTreinador?'':`<button class="btn sm" style="margin-top:10px" onclick="modalMedidaGuiada()">📏 Medir agora (guiado)</button>`}</div>`;
+  return `<div class="card"><h3>🧬 Composição corporal</h3>${blocoComposicao(p,c)}</div>`;
+}
+function cardMinhasMedidas(p){
+  const G = guiaMedidas(p.sexo), u = ultimasMedidas(p), ms = DB.medidas(p.id), ult = ms[ms.length-1];
+  return `<div class="card"><div class="row between"><h3>📏 Minhas medidas</h3><span class="small muted">${ult?'última: '+fmtD(ult.data):''}</span></div>
+    <div class="medgrid">${G.map(g=>`<div class="${u[g.k]==null?'vazio':''}"><span>${g.t}</span><b>${u[g.k]!=null?n1(u[g.k]):'—'}<small> ${g.u}</small></b></div>`).join('')}</div>
+    <button class="btn full" style="margin-top:12px" onclick="modalMedidaGuiada()">📏 Medir agora com a fita (guiado)</button>
+    <p class="small muted" style="margin-top:6px">Leva uns 2 minutos. O ideal é medir a cada 2 semanas, de manhã, sempre do mesmo jeito.</p></div>`;
+}
+function medidasComGordura(p){
+  const ms = DB.medidas(p.id); let pes=null, qua=null, pe=p.pesoIni||null;
+  return ms.map(m=>{ if(m.pescoco!=null) pes=m.pescoco; if(m.quadril!=null) qua=m.quadril; if(m.peso!=null) pe=m.peso;
+    const c = m.cintura!=null ? composicao(p, {peso:pe, pescoco:pes, quadril:qua, cintura:m.cintura}) : null;
+    return {...m, gordura: c ? Math.round(c.bf*10)/10 : null}; });
+}
 
 function telaInicio(){
   const p = perfilAtivo(), mt = metas(p), d = DB.dia(p.id, hoje());
@@ -1015,19 +1170,20 @@ function relatorioNutri(id){
 }
 
 /* ---------------- PROGRESSO ---------------- */
-const METRICAS = {peso:['Peso','kg'], cintura:['Cintura','cm'], quadril:['Quadril','cm'], busto:['Busto','cm'], braco:['Braço','cm'], coxa:['Coxa','cm']};
+const METRICAS = {peso:['Peso','kg'], pescoco:['Pescoço','cm'], busto:['Busto','cm'], cintura:['Cintura','cm'], quadril:['Quadril','cm'], braco:['Braço','cm'], coxa:['Coxa','cm']};
+const METRICAS_G = {...METRICAS, gordura:['% gordura','%']};
 function blocoProgresso(p, paraTreinador){
-  const ms = DB.medidas(p.id), mt = metas(p);
+  const ms = medidasComGordura(p), mt = metas(p);
   const camp = S.metrica, pts = ms.filter(m=>m[camp]!=null);
   const ini = pts[0]?.[camp], fim = pts[pts.length-1]?.[camp], dif = (ini!=null&&fim!=null)? fim-ini : null;
   const bom = dif==null?null: (camp==='peso'&&p.objetivo==='ganhar') || ['braco'].includes(camp)&&p.objetivo==='ganhar' ? dif>0 : dif<0;
   return `
   <div class="grid2">
     <div class="card kpi"><div class="small muted">Peso atual</div><div class="big">${n1(mt.peso)}<span class="small muted"> kg</span></div><div class="small muted">IMC ${n1(mt.imc)} · ${imcTxt(mt.imc)}</div></div>
-    <div class="card kpi"><div class="small muted">${METRICAS[camp][0]} desde o início</div><div class="big" style="color:${bom==null?'inherit':bom?'var(--ok)':'var(--warn)'}">${dif==null?'—':(dif>0?'+':'')+n1(dif)}<span class="small muted"> ${METRICAS[camp][1]}</span></div><div class="small muted">${pts.length} medição(ões)</div></div>
+    <div class="card kpi"><div class="small muted">${METRICAS_G[camp][0]} desde o início</div><div class="big" style="color:${bom==null?'inherit':bom?'var(--ok)':'var(--warn)'}">${dif==null?'—':(dif>0?'+':'')+n1(dif)}<span class="small muted"> ${METRICAS_G[camp][1]}</span></div><div class="small muted">${pts.length} medição(ões)</div></div>
   </div>
-  <div class="card"><div class="row wrap" style="gap:6px;margin-bottom:10px">${Object.entries(METRICAS).map(([k,[t]])=>`<button class="chip ${S.metrica===k?'':'off'}" onclick="S.metrica='${k}';render()">${t}</button>`).join('')}</div>
-    <div class="chartbox">${pts.length?'<canvas id="chMed"></canvas>':'<p class="muted center" style="padding-top:80px">Sem medições de '+METRICAS[camp][0].toLowerCase()+' ainda.</p>'}</div></div>
+  <div class="card"><div class="row wrap" style="gap:6px;margin-bottom:10px">${Object.entries(METRICAS_G).map(([k,[t]])=>`<button class="chip ${S.metrica===k?'':'off'}" onclick="S.metrica='${k}';render()">${t}</button>`).join('')}</div>
+    <div class="chartbox">${pts.length?'<canvas id="chMed"></canvas>':'<p class="muted center" style="padding-top:80px">Sem medições de '+METRICAS_G[camp][0].toLowerCase()+' ainda.</p>'}</div></div>
   <div class="card"><h3>Últimos 14 dias</h3><p class="small muted">Água, calorias e proteína em % da meta (100% = bateu).</p><div class="chartbox"><canvas id="chSem"></canvas></div></div>
   <div class="card"><div class="row between"><h3>Histórico de medidas</h3>${paraTreinador?'':`<button class="btn sm" onclick="modalMedida()">+ Medir</button>`}</div>
   <div style="overflow-x:auto"><table><tr><th>Data</th><th>Peso</th><th>Cint.</th><th>Quad.</th><th>Roupa</th><th></th></tr>
@@ -1035,14 +1191,14 @@ function blocoProgresso(p, paraTreinador){
 }
 function desenharGraficos(p){
   if(typeof Chart==='undefined') return;
-  const ms = DB.medidas(p.id), camp=S.metrica, pts = ms.filter(m=>m[camp]!=null), mt=metas(p);
+  const ms = medidasComGordura(p), camp=S.metrica, pts = ms.filter(m=>m[camp]!=null), mt=metas(p);
   const base = { responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false}, tooltip:{backgroundColor:cor('--ink'),titleColor:cor('--bg'),bodyColor:cor('--bg'),padding:10,cornerRadius:10}},
     scales:{x:{grid:{display:false},ticks:{color:cor('--muted')}}, y:{grid:{color:cor('--line')},ticks:{color:cor('--muted')}}} };
   const c1 = $('#chMed');
   if(c1){
     const ctx = c1.getContext('2d'); const g = ctx.createLinearGradient(0,0,0,220); g.addColorStop(0,cor('--p')+'55'); g.addColorStop(1,cor('--p')+'00');
-    charts.push(new Chart(c1,{type:'line',data:{labels:pts.map(m=>fmtD(m.data)),datasets:[{label:METRICAS[camp][0]+' ('+METRICAS[camp][1]+')',data:pts.map(m=>m[camp]),borderColor:cor('--p'),backgroundColor:g,fill:true,tension:.35,pointRadius:4,pointBackgroundColor:cor('--p'),borderWidth:3}]},options:base}));
+    charts.push(new Chart(c1,{type:'line',data:{labels:pts.map(m=>fmtD(m.data)),datasets:[{label:METRICAS_G[camp][0]+' ('+METRICAS_G[camp][1]+')',data:pts.map(m=>m[camp]),borderColor:cor('--p'),backgroundColor:g,fill:true,tension:.35,pointRadius:4,pointBackgroundColor:cor('--p'),borderWidth:3}]},options:base}));
   }
   const c2 = $('#chSem');
   if(c2){
@@ -1059,8 +1215,9 @@ function desenharGraficos(p){
 function telaProgresso(){
   const p = perfilAtivo(), med = medalhas(p);
   return `${topo('Seu progresso')}
-  <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" onclick="modalMedida()">📏 Nova medição</button><button class="btn ghost" style="flex:1" onclick="relatorioNutri()">🧾 Relatório p/ nutri</button></div>
+  <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" onclick="modalMedidaGuiada()">📏 Medir (guiado)</button><button class="btn ghost" style="flex:1" onclick="relatorioNutri()">🧾 Relatório p/ nutri</button></div>
   ${cardAvatar(p)}
+  ${cardComposicao(p)}
   ${blocoProgresso(p)}
   ${cardRoupa(p)}
   <h2>Medalhas <span class="muted small">${med.filter(m=>m.ok).length}/${med.length}</span></h2>
@@ -1557,6 +1714,9 @@ function telaPerfil(){
     <div class="card kpi center" style="padding:12px 6px"><div class="big" style="font-size:1.4rem">${ganhas.length}</div><div class="small muted">medalhas</div></div>
     <div class="card kpi center" style="padding:12px 6px"><div class="big" style="font-size:1.4rem">${eu?eu.xpSemana:0}</div><div class="small muted">XP semana</div></div>
   </div>
+  <h2>Corpo e medidas</h2>
+  ${cardMinhasMedidas(p)}
+  ${cardComposicao(p)}
   <h2>Caminho dos títulos</h2>
   <div class="card trilha">${NIVEIS.map((N,i)=>`<div class="tri ${i<=nv.i?'ok':''} ${i===nv.i?'agora':''}"><span>${N[3]}</span><b>${p.sexo==='M'?N[2]:N[1]}</b><small>${N[0].toLocaleString('pt-BR')} XP</small></div>`).join('')}</div>
   <h2>Medalhas <span class="muted small">${ganhas.length}/${med.length}</span></h2>
@@ -1583,7 +1743,7 @@ function telaPerfil(){
     <div class="li"><div style="flex:1"><b style="color:var(--mg)">●</b> Gordura</div><b>${mt.gord} g</b></div>
     <div class="li"><div style="flex:1">💧 Água</div><b>${n1(mt.agua/1000)} L</b></div>
     <div class="li"><div style="flex:1">⚡ Gasto do dia (estimado)</div><b>${mt.gasto} kcal</b></div>
-    <p class="small muted" style="margin-top:8px">${p.metaKcal||p.metaAgua?'Metas ajustadas pelo seu treinador.':`Calorias pela fórmula de Mifflin-St Jeor somando seu trabalho, seus treinos e seu objetivo; proteína de ${n1(mt.protGkg.min)} a ${n1(mt.protGkg.max)} g por kg${mt.protGkg.doTreinador?' (faixa do seu treinador)':''}, gordura 25% das calorias e o resto em carboidrato; água = 35 ml por kg. As metas se atualizam quando você registra um peso novo.`}</p>
+    <p class="small muted" style="margin-top:8px">${p.metaKcal||p.metaAgua?'Metas ajustadas pelo seu treinador.':`Calorias pela fórmula de ${mt.formula} somando seu trabalho, seus treinos e seu objetivo; proteína de ${n1(mt.protGkg.min)} a ${n1(mt.protGkg.max)} g por kg${mt.protGkg.doTreinador?' (faixa do seu treinador)':''}, gordura 25% das calorias e o resto em carboidrato; água = 35 ml por kg. As metas se atualizam quando você registra um peso novo.`}</p>
   </div>
   <h2>Aparência</h2>
   <div class="card"><div class="seg"><button class="${mem.tema!=='neon'?'on':''}" onclick="mem.tema='claro';memSave();render()">☀️ Claro</button><button class="${mem.tema==='neon'?'on':''}" onclick="mem.tema='neon';memSave();render()">🌙 Neon</button></div></div>
@@ -1671,6 +1831,7 @@ function telaAlunaTreinador(){
     <div class="card kpi"><div class="small muted">Última medição</div><div class="big">${r.ultMed>900?'—':r.ultMed+'d'}</div></div>
   </div>
   ${cardAvatar(p)}
+  ${cardComposicao(p,true)}
   ${cardRoupa(p)}
   ${blocoProgresso(p,true)}
   <h2>Ajustes do treinador</h2>
@@ -1733,10 +1894,10 @@ function apagarTudo(){ if(!confirm('Apagar TODOS os perfis e registros deste apa
 function carregarExemplo(ficarTreinador){
   let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
   const base = [
-    {nome:'Ana Clara Souza', apelido:'Aninha', academia:'Sky Fit', avatar:'🦋', sexo:'F', nasc:'1996-04-12', altura:163, objetivo:'perder', trabalho:'em_pe', treinos:'3-4', peso:78, c:88, q:110, ritmo:.45, adesao:.85},
-    {nome:'Juliana Mendes', apelido:'Ju', academia:'Dumble', avatar:'🌸', sexo:'F', nasc:'1990-09-03', altura:168, objetivo:'perder', trabalho:'sentado', treinos:'1-2', peso:71, c:79, q:103, ritmo:.3, adesao:.7},
-    {nome:'Bruna Ferreira', apelido:'Bru', academia:'Evolução', avatar:'🔥', sexo:'F', nasc:'2001-01-22', altura:160, objetivo:'ganhar', trabalho:'sentado', treinos:'5+', peso:54, c:66, q:92, ritmo:-.15, adesao:.9},
-    {nome:'Rafael Lima', apelido:'Rafa', academia:'Alto Nível', avatar:'🦁', sexo:'M', nasc:'1994-06-30', altura:178, objetivo:'perder', trabalho:'pesado', treinos:'0', peso:96, c:101, q:108, ritmo:.5, adesao:.45, sumido:5},
+    {nome:'Ana Clara Souza', apelido:'Aninha', academia:'Sky Fit', avatar:'🦋', sexo:'F', nasc:'1996-04-12', altura:163, objetivo:'perder', trabalho:'em_pe', treinos:'3-4', peso:78, c:88, q:110, n:34, b:100, br:31, cx:62, ritmo:.45, adesao:.85},
+    {nome:'Juliana Mendes', apelido:'Ju', academia:'Dumble', avatar:'🌸', sexo:'F', nasc:'1990-09-03', altura:168, objetivo:'perder', trabalho:'sentado', treinos:'1-2', peso:71, c:79, q:103, n:32.5, b:94, br:28.5, cx:58, ritmo:.3, adesao:.7},
+    {nome:'Bruna Ferreira', apelido:'Bru', academia:'Evolução', avatar:'🔥', sexo:'F', nasc:'2001-01-22', altura:160, objetivo:'ganhar', trabalho:'sentado', treinos:'5+', peso:54, c:66, q:92, n:30, b:84, br:24.5, cx:52, ritmo:-.15, adesao:.9},
+    {nome:'Rafael Lima', apelido:'Rafa', academia:'Alto Nível', avatar:'🦁', sexo:'M', nasc:'1994-06-30', altura:178, objetivo:'perder', trabalho:'pesado', treinos:'0', peso:96, c:101, q:108, n:41, b:108, br:35, cx:60, ritmo:.5, adesao:.45, sumido:5},
   ];
   for(const b of base){
     const id = 'ex_'+b.nome.split(' ')[0].toLowerCase();
@@ -1745,7 +1906,7 @@ function carregarExemplo(ficarTreinador){
       recado: b.nome.startsWith('Ana')?'Você está voando! Só falta caprichar na água no fim de semana 💧':''});
     for(let w=10; w>=0; w--){
       const k = 10-w, f = 1 + (rnd()-.5)*.25;
-      DB.addMedida(id,{data:addDias(hoje(),-w*7), peso:+(b.peso-b.ritmo*k*f).toFixed(1), cintura:+(b.c-b.ritmo*1.1*k*f).toFixed(1), quadril:+(b.q-b.ritmo*.8*k*f).toFixed(1), busto:null, braco:null, coxa:null});
+      DB.addMedida(id,{data:addDias(hoje(),-w*7), peso:+(b.peso-b.ritmo*k*f).toFixed(1), cintura:+(b.c-b.ritmo*1.1*k*f).toFixed(1), quadril:+(b.q-b.ritmo*.8*k*f).toFixed(1), pescoco:+(b.n-b.ritmo*.15*k*f).toFixed(1), busto:+(b.b-b.ritmo*.6*k*f).toFixed(1), braco:+(b.br-b.ritmo*(b.objetivo==='ganhar'?-.4:.25)*k*f).toFixed(1), coxa:+(b.cx-b.ritmo*(b.objetivo==='ganhar'?-.5:.45)*k*f).toFixed(1)});
     }
     const p = DB.perfil(id), mt = metas(p);
     for(let i=60; i>=(b.sumido||0); i--){
