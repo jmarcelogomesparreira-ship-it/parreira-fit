@@ -214,6 +214,10 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 .fotolist img{width:72px;height:96px;object-fit:cover;border-radius:10px;cursor:pointer;display:block}.fotolist span{font-size:.7rem;color:var(--muted)}
 .fotovazio{text-align:center;font-size:2.4rem;padding:24px 0;background:var(--soft);border-radius:16px}
 .fotodicas div{padding:7px 0;border-bottom:1px solid var(--line)}
+.avpick .avfoto{padding:0;overflow:hidden}.avpick .avfoto img{width:100%;height:100%;object-fit:cover}
+.avpick .avtroca{width:auto!important;padding:0 10px;font-size:.72rem!important;font-weight:600;color:var(--p)}
+.btn.insta{display:inline-flex;margin-top:10px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;text-decoration:none}
+.pubperfil .avimg,.pubperfil .av{margin:0 auto}
 .note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
 .daynav button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
@@ -591,8 +595,13 @@ function formPerfil(p, comMedidas){
     <div class="grid2"><div><label>Apelido (aparece no ranking)</label><input id="f_apel" value="${esc(p.apelido||'')}" placeholder="Ex.: Aninha"></div>
     <div><label>Academia</label><select id="f_acad">${ACADEMIAS.map(a=>`<option ${(p.academia||'')===a?'selected':''}>${a}</option>`).join('')}</select></div></div>
     <label>Avatar</label>
-    <div class="avpick" id="f_av"><button type="button" class="avcorpo ${p.avatar==='corpo'?'on':''}" data-v="corpo" onclick="seg(this)" title="Meu avatar">${avatarSVG({...p, sexo:p.sexo||'F'}, medidasAtuais({...p, sexo:p.sexo||'F'}), {rosto:true})}</button>${AVATARES.map(a=>`<button type="button" class="${p.avatar===a?'on':''}" data-v="${a}" onclick="seg(this)">${a}</button>`).join('')}</div>
-    <label class="chk"><input type="checkbox" id="f_rank" ${p.mostrarRanking===false?'':'checked'}> Aparecer no ranking (só apelido, nível e pontos)</label>
+    <input type="file" id="fotoForm" accept="image/*" style="display:none" onchange="fotoDoForm(this)">
+    <div class="avpick" id="f_av"><button type="button" class="avfoto ${usaFoto(p)?'on':''}" data-v="foto" onclick="${p.foto?'seg(this)':'escolherFotoPerfil()'}" title="Minha foto">${p.foto?`<img src="${esc(p.foto)}" alt="">`:'📷'}</button>${p.foto?`<button type="button" class="avtroca" onclick="escolherFotoPerfil()" title="Trocar foto">trocar foto</button>`:''}<button type="button" class="avcorpo ${p.avatar==='corpo'?'on':''}" data-v="corpo" onclick="seg(this)" title="Meu avatar">${avatarSVG({...p, sexo:p.sexo||'F'}, medidasAtuais({...p, sexo:p.sexo||'F'}), {rosto:true})}</button>${AVATARES.map(a=>`<button type="button" class="${p.avatar===a?'on':''}" data-v="${a}" onclick="seg(this)">${a}</button>`).join('')}</div>
+    <p class="small muted" style="margin-top:6px">📷 sua foto · 🧍 seu avatar · ou um emoji</p>
+    <label>Instagram <span class="muted">opcional</span></label>
+    <div class="wizin" style="margin-top:0"><span>@</span><input id="f_insta" value="${esc(p.insta||'')}" placeholder="seu.usuario" autocapitalize="off" autocomplete="off" style="font-size:16px;font-weight:400;text-align:left"></div>
+    <label class="chk"><input type="checkbox" id="f_minsta" ${p.mostrarInsta?'checked':''}> Mostrar meu @ no meu perfil público</label>
+    <label class="chk"><input type="checkbox" id="f_rank" ${p.mostrarRanking===false?'':'checked'}> Aparecer no ranking (só apelido, foto, nível e pontos)</label>
     <label>Objetivo</label>
     <select id="f_obj">${Object.entries(OBJ).map(([k,o])=>`<option value="${k}" ${p.objetivo===k?'selected':''}>${o.t}</option>`).join('')}</select>
     <label>Como é o seu trabalho / dia a dia?</label>
@@ -611,9 +620,12 @@ function telaCadastro(p){
 }
 function lerFormPerfil(p){
   const nome = $('#f_nome').value.trim(); if(!nome){ toast('Coloque o nome'); return null; }
+  const ig = limpaInsta($('#f_insta').value); if(ig && !instaValido(ig)){ toast('@ do Instagram: só letras, números, ponto e _'); return null; }
+  if(segVal('f_av')==='foto' && !S.fotoForm && !p.foto){ toast('Escolha a foto ou outro avatar'); return null; }
   const alt = num($('#f_alt').value); if(!alt || alt<120 || alt>230){ toast('Altura em cm, ex.: 165'); return null; }
   return {...p, nome, sexo:segVal('f_sexo')||'F', nasc:$('#f_nasc').value, altura:alt, objetivo:$('#f_obj').value, trabalho:segVal('f_trab')||'sentado', treinos:segVal('f_treinos')||'0',
-    apelido:$('#f_apel').value.trim().slice(0,20), academia:$('#f_acad').value, avatar:segVal('f_av')||p.avatar||'', mostrarRanking:$('#f_rank').checked};
+    apelido:$('#f_apel').value.trim().slice(0,20), academia:$('#f_acad').value, avatar:segVal('f_av')||p.avatar||'', mostrarRanking:$('#f_rank').checked,
+    foto: S.fotoForm || p.foto || null, insta: limpaInsta($('#f_insta').value), mostrarInsta: $('#f_minsta').checked && !!limpaInsta($('#f_insta').value)};
 }
 function salvarCadastro(){
   const p = lerFormPerfil(perfilAtivo()); if(!p) return;
@@ -1676,9 +1688,48 @@ function nivelDe(xp, sexo){
     proxTitulo: prox ? (sexo==='M'?prox[2]:prox[1]) : null, falta: prox? prox[0]-xp : 0, pct: prox? (xp-N[0])/(prox[0]-N[0]) : 1};
 }
 function sequencia(p){ const ds=DB.dias(p.id); let s=0; for(let i=0;i<400;i++){ const x=ds[addDias(hoje(),-i)]; if(x && (x.agua>0||(x.ref||[]).length||x.treino)) s++; else if(i>0) break; } return s; }
+
+/* ---------- FOTO DE PERFIL, @ DO INSTAGRAM E PERFIL PÚBLICO ---------- */
+const usaFoto = e => !!e.foto && (e.avatar==='foto' || !e.avatar);
+const MEDALHA_CORPO = /kg|Cinturinha|número/i; // medalhas que revelam corpo não aparecem para os outros
+function limpaInsta(v){ return String(v||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[/?#].*$/,'').slice(0,30); }
+function instaValido(v){ return /^[A-Za-z0-9._]{1,30}$/.test(v); }
+function verPerfilPublico(id){
+  const todas = entradasRanking(), e = todas.find(x=>x.id===id); if(!e) return;
+  const p = mem.perfis[id], nv = nivelDe(e.xpTotal, e.sexo), pos = todas.findIndex(x=>x.id===id)+1, tit = tituloAcademia(e, todas);
+  const med = p ? medalhas(p).filter(m=>m.ok && !MEDALHA_CORPO.test(m.t)) : [];
+  const seq = p ? sequencia(p) : null;
+  const insta = p && p.mostrarInsta && p.insta ? p.insta : null;
+  abrirModal(`<div class="center pubperfil">
+    ${avatarHTML(e, 104)}
+    <h2 style="margin:10px 0 0">${esc(e.nome)}${e.voce?' <span class="tag">você</span>':''}</h2>
+    <div style="font-weight:600">${nv.emoji} ${nv.titulo} · Nível ${nv.n}</div>
+    ${tit?`<div class="titac" style="display:inline-block;background:var(--soft);color:var(--p)">🏅 ${esc(tit)}</div>`:''}
+    <div class="small muted" style="margin-top:6px">${e.academia&&e.academia!=='Outra'?'Treina na '+esc(e.academia):''}</div>
+    ${insta?`<a class="btn insta" href="https://instagram.com/${encodeURIComponent(insta)}" target="_blank" rel="noopener noreferrer">📷 @${esc(insta)}</a>`:''}
+    <div class="grid3" style="margin-top:14px;gap:8px">
+      <div class="cmini"><b>${pos}º</b><span>na semana</span></div>
+      <div class="cmini"><b>${seq!=null?seq:'—'}</b><span>dias seguidos</span></div>
+      <div class="cmini"><b>${p?med.length:'—'}</b><span>medalhas</span></div></div>
+    ${med.length?`<div class="medals" style="margin-top:12px">${med.slice(-6).reverse().map(m=>`<div class="medal"><div class="m">${m.m}</div><b>${m.t}</b></div>`).join('')}</div>`:''}
+    ${e.ficticia?'<p class="small muted" style="margin-top:10px">Perfil de demonstração.</p>':''}
+    <p class="note">🔒 No perfil público aparecem só apelido, foto, nível, academia e conquistas de constância. Peso, altura, medidas, fotos de evolução e alimentação nunca aparecem.</p>
+    ${e.voce?`<button class="btn line full" style="margin-top:10px" onclick="fecharModal();modalEditarPerfil()">Editar o que aparece</button>`:''}
+    <button class="btn ghost full" style="margin-top:8px" onclick="fecharModal()">Fechar</button></div>`);
+}
+function escolherFotoPerfil(){ $('#fotoForm')?.click(); }
+function fotoDoForm(inp){
+  const f = inp.files[0]; if(!f) return; const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => { const s = 320, c = document.createElement('canvas'); c.width = c.height = s; const k = Math.max(s/img.width, s/img.height);
+    const w = img.width*k, h = img.height*k; c.getContext('2d').drawImage(img, (s-w)/2, (s-h)/2, w, h);
+    S.fotoForm = c.toDataURL('image/jpeg', .8); URL.revokeObjectURL(url);
+    const b = $('#f_av [data-v="foto"]'); b.innerHTML = `<img src="${S.fotoForm}" alt="">`; seg(b); };
+  img.src = url;
+}
+
 function avatarHTML(e, tam=42){
   const st=`width:${tam}px;height:${tam}px;border-radius:${Math.round(tam*.34)}px;font-size:${Math.round(tam*.5)}px`;
-  if(e.foto) return `<img src="${esc(e.foto)}" class="avimg" style="${st}" alt="">`;
+  if(usaFoto(e)) return `<img src="${esc(e.foto)}" class="avimg" style="${st}" alt="">`;
   if(e.avatar==='corpo'){ const pp = mem.perfis[e.id] || e; return `<div class="av avrosto" style="${st}">${avatarSVG(pp, medidasAtuais(pp), {rosto:true})}</div>`; }
   if(e.avatar) return `<div class="av" style="${st}">${e.avatar}</div>`;
   return `<div class="av" style="${st};font-size:${Math.round(tam*.36)}px">${esc(iniciais(e.nome))}</div>`;
@@ -1716,7 +1767,7 @@ function telaRanking(){
   if(aba==='academia') lista = todas.filter(x=>x.academia === (p.academia||'Outra'));
   const meuPos = eu ? lista.findIndex(x=>x.id===eu.id)+1 : 0;
   const tit = eu && tituloAcademia(eu, todas);
-  const linha = (e,i) => { const nv=nivelDe(e.xpTotal,e.sexo); return `<div class="li rk ${e.voce?'eu':''}">
+  const linha = (e,i) => { const nv=nivelDe(e.xpTotal,e.sexo); return `<div class="li rk ${e.voce?'eu':''}" style="cursor:pointer" onclick="verPerfilPublico('${e.id}')">
     <b class="pos">${i+1}º</b>${avatarHTML(e,40)}
     <div style="flex:1;min-width:0"><b>${esc(e.nome)}${e.voce?' (você)':''}</b><div class="small muted">${nv.emoji} ${nv.titulo} · ${esc(e.academia)}</div></div>
     <b style="white-space:nowrap">${e.xpSemana} XP</b></div>`; };
@@ -1728,7 +1779,7 @@ function telaRanking(){
         <div style="flex:1"><b>${esc(x.a)}</b><div class="small muted">${x.n} aluna(s) · destaque: ${esc(x.top?.nome||'—')}</div></div><b>${x.media} XP</b></div>`).join('');
   } else {
     const top = lista.slice(0,3);
-    const pod = [1,0,2].map(i=>top[i]).map((e,j)=> e ? `<div class="pod p${[2,1,3][j]}">${avatarHTML(e, j===1?64:50)}<b>${esc(e.nome)}</b><span>${e.xpSemana} XP</span><div class="deg">${[2,1,3][j]}º</div></div>` : '<div></div>').join('');
+    const pod = [1,0,2].map(i=>top[i]).map((e,j)=> e ? `<div class="pod p${[2,1,3][j]}" style="cursor:pointer" onclick="verPerfilPublico('${e.id}')">${avatarHTML(e, j===1?64:50)}<b>${esc(e.nome)}</b><span>${e.xpSemana} XP</span><div class="deg">${[2,1,3][j]}º</div></div>` : '<div></div>').join('');
     corpo = `<div class="podio">${pod}</div>${lista.slice(3).map((e,i)=>linha(e,i+3)).join('')}`;
   }
   return `${topo('Ranking da semana')}
@@ -1740,7 +1791,7 @@ function telaRanking(){
   <div class="card">${cardDesafio(p)}</div>
   <div class="seg" style="margin:12px 0"><button class="${aba==='geral'?'on':''}" onclick="S.abaRank='geral';render()">Geral</button><button class="${aba==='academia'?'on':''}" onclick="S.abaRank='academia';render()">Minha academia</button><button class="${aba==='academias'?'on':''}" onclick="S.abaRank='academias';render()">Academias</button></div>
   <div class="card">${corpo}</div>
-  <p class="note">Conta pontos de <b>constância</b>: água, refeições, treinos, proteína e medições. Peso e medidas nunca aparecem para ninguém. Aparece só seu apelido.<br><b>Demonstração:</b> as outras alunas são fictícias; com o banco de dados entram as alunas reais.</p>`;
+  <p class="note">Conta pontos de <b>constância</b>: água, refeições, treinos, proteína e medições. Peso e medidas nunca aparecem para ninguém. Toque em alguém para ver o perfil público (apelido, foto, nível e conquistas).<br><b>Demonstração:</b> as outras alunas são fictícias; com o banco de dados entram as alunas reais.</p>`;
 }
 function cardDesafio(p){
   const d = desafioStatus(p);
@@ -1770,7 +1821,7 @@ function carregarFotoPerfil(inp){
   const f = inp.files[0]; if(!f) return; const img = new Image(), url = URL.createObjectURL(f);
   img.onload = () => { const s = 320, c = document.createElement('canvas'); c.width = c.height = s; const k = Math.max(s/img.width, s/img.height);
     const w = img.width*k, h = img.height*k; c.getContext('2d').drawImage(img, (s-w)/2, (s-h)/2, w, h);
-    DB.salvarPerfil({...perfilAtivo(), foto:c.toDataURL('image/jpeg', .8)}); URL.revokeObjectURL(url); toast('Foto atualizada'); render(); };
+    DB.salvarPerfil({...perfilAtivo(), foto:c.toDataURL('image/jpeg', .8), avatar:'foto'}); URL.revokeObjectURL(url); toast('Foto atualizada'); render(); };
   img.src = url;
 }
 async function cardInstagram(){
@@ -1786,13 +1837,13 @@ async function cardInstagram(){
   g.font=F(800,64); g.fillText('PARREIRA FIT', W/2, 170);
   // avatar
   const cx=W/2, cy=520, r=190;
-  if(!p.foto && p.avatar==='corpo'){
+  if(!usaFoto(p) && p.avatar==='corpo'){
     g.fillStyle='rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx,cy,r+40,0,Math.PI*2); g.fill();
     const s = avatarSVG(p, medidasAtuais(p), {feliz:true, cor:lookAvatar(p).roupa||cor('--p')}).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="500" ');
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); await new Promise(ok=>{ im.onload=ok; im.onerror=ok; });
     g.drawImage(im, cx-144, 275, 288, 514);
   } else { g.save(); g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fillStyle='rgba(255,255,255,.25)'; g.fill(); g.clip();
-  if(p.foto){ const im=new Image(); im.src=p.foto; await new Promise(ok=>{ im.onload=ok; im.onerror=ok; }); g.drawImage(im, cx-r, cy-r, r*2, r*2); }
+  if(usaFoto(p)){ const im=new Image(); im.src=p.foto; await new Promise(ok=>{ im.onload=ok; im.onerror=ok; }); g.drawImage(im, cx-r, cy-r, r*2, r*2); }
   else { g.fillStyle='#fff'; g.font=F(400,190); g.textBaseline='middle'; g.fillText(p.avatar || iniciais(p.nome), cx, cy+10); g.textBaseline='alphabetic'; }
   g.restore(); g.lineWidth=12; g.strokeStyle='#fff'; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke(); }
   g.fillStyle='#fff';
@@ -1808,7 +1859,8 @@ async function cardInstagram(){
     g.fillStyle='#fff'; g.font=F(800,96); g.fillText(v, x+130, 1300); g.font=F(400,36); g.fillText(t, x+130, 1360); });
   if(tit){ g.font=F(800,56); g.fillText('🏅 '+tit, W/2, 1510); }
   if(p.academia && p.academia!=='Outra'){ g.font=F(400,44); g.fillText('Treina na '+p.academia, W/2, tit?1590:1520); }
-  g.font=F(600,50); g.fillText('Bora treinar junto? 💪', W/2, 1760);
+  g.font=F(600,50); g.fillText('Bora treinar junto? 💪', W/2, p.insta?1720:1760);
+  if(p.insta){ g.font=F(400,40); g.fillText('@'+p.insta, W/2, 1790); }
   const url = c.toDataURL('image/png');
   abrirModal(`<h2 style="margin-top:0">📸 Seu card</h2><img src="${url}" style="width:100%;border-radius:18px;display:block">
     <button class="btn full" style="margin-top:12px" onclick="compartilharCard()">Compartilhar / salvar</button>
@@ -1837,6 +1889,7 @@ function telaPerfil(){
     ${tit?`<div class="titac" style="display:inline-block">🏅 ${esc(tit)}</div>`:''}
     <div class="small muted" style="margin-top:6px">${esc(p.academia && p.academia!=='Outra' ? 'Treina na '+p.academia : (p.academia?'Academia: outra':'Sem academia definida'))} · ${OBJ[p.objetivo]?.t}</div>
     <div class="row" style="gap:8px;margin-top:12px;justify-content:center"><button class="btn sm" style="background:rgba(255,255,255,.25)" onclick="modalEditarPerfil()">✏️ Editar</button><button class="btn sm" style="background:rgba(255,255,255,.25)" onclick="cardInstagram()">📸 Card p/ Instagram</button></div>
+    ${p.mostrarRanking!==false?`<button class="btn sm" style="background:transparent;color:#fff;text-decoration:underline;margin-top:6px" onclick="verPerfilPublico('${p.id}')">👁️ Ver como as outras alunas me veem</button>`:''}
   </div>
   <div class="card">${cardNivel(p)}</div>
   <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px">
@@ -1890,12 +1943,12 @@ function telaPerfil(){
   <p class="note">${APP.nome} · versão ${APP.versao}<br>Conteúdo educativo; não substitui avaliação de profissional de Educação Física (CREF), nutricionista ou médico.</p>`;
 }
 function modalEditarPerfil(id){
-  const p = id ? DB.perfil(id) : perfilAtivo();
+  const p = id ? DB.perfil(id) : perfilAtivo(); S.fotoForm = null;
   abrirModal(`<h2 style="margin-top:0">Editar perfil</h2>${formPerfil(p,false)}
   <button class="btn full" style="margin-top:16px" onclick="salvarEdicao('${p.id}')">Salvar</button>
   <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>`);
 }
-function salvarEdicao(id){ const p=lerFormPerfil(DB.perfil(id)); if(!p) return; DB.salvarPerfil(p); fecharModal(); toast('Perfil atualizado'); render(); }
+function salvarEdicao(id){ const p=lerFormPerfil(DB.perfil(id)); if(!p) return; DB.salvarPerfil(p); S.fotoForm=null; fecharModal(); toast('Perfil atualizado'); render(); }
 
 /* ---------------- TREINADOR ---------------- */
 function resumoAluna(p){
