@@ -3,7 +3,7 @@
 // Se o Gemini falhar ou bater o limite, tenta a IA de visão da própria Cloudflare.
 
 const MODELOS_GEMINI = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
-const TEMPO_GEMINI = 15000, TEMPO_CF = 12000;
+const TEMPO_GEMINI = 25000, TEMPO_CF = 12000;
 let modelosDaConta = null;   // nomes que a chave realmente tem (descobertos 1x por instância)
 
 async function listarModelos(env) {
@@ -89,7 +89,7 @@ async function perguntarGemini(env, b64, mime, obs) {
       try { return { ...limpar(JSON.parse(txt)), fonte: m }; } catch (e) { ultimoErro = 'resposta inválida'; continue; }
     }
     ultimoErro = `${m}: HTTP ${r.status}` + (r.status === 400 && r.text ? ' ' + (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 220) : '');
-    if (![404, 429, 500, 503, 'tempo esgotado', 'falha de rede'].includes(r.status)) break;   // chave errada etc.: não adianta tentar outro
+    if (![404, 429, 500, 503, 'falha de rede'].includes(r.status)) break;   // chave errada etc.: não adianta tentar outro
   }
   throw new Error(ultimoErro);
 }
@@ -142,11 +142,12 @@ export default {
     if (b64.length * 0.75 > MAX_BYTES) return json({ erro: 'foto grande demais' }, 413, headers);
     const obs = String(corpo.obs || '').slice(0, 200);
     const erros = [];
-    try { return json(await perguntarGemini(env, b64, mime, obs), 200, headers); } catch (e) { erros.push(String(e.message || e)); }
+    try { const t0 = Date.now(); const res = await perguntarGemini(env, b64, mime, obs); console.log('ok', res.fonte, Date.now() - t0, 'ms'); return json(res, 200, headers); } catch (e) { erros.push(String(e.message || e)); }
     try {
       const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
       return json(await perguntarCloudflare(env, bytes, obs), 200, headers);
     } catch (e) { erros.push(String(e.message || e)); }
+    console.log('falhou', JSON.stringify({ erros, tamanho: b64.length, mime }));
     return json({ erro: 'IA indisponível agora. Tente de novo em 1 minuto ou use o modo manual.', detalhes: erros }, 503, headers);
   }
 };

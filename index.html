@@ -1353,11 +1353,11 @@ async function analisarFoto(inp){
   try { foto = await reduzirImagem(f, 800, .72); } catch(e){ toast('Não consegui abrir a foto'); return; }
   box.innerHTML = `<div class="iacard"><img src="${foto}" alt=""><div class="iaload"><div class="spin"></div><b>Analisando o prato…</b><span class="small muted">leva uns 5 segundos</span></div></div>`;
   try {
-    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 45000);
+    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 55000);
     const r = await fetch(urlIA(), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagem:foto, obs:$('#c_obs')?.value||''}), signal:ctl.signal});
     clearTimeout(t);
     const d = await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(d.erro || ('HTTP '+r.status));
+    if(!r.ok) throw new Error((d.erro || ('HTTP '+r.status)) + (d.detalhes ? ' [' + d.detalhes.join(' | ') + ']' : ''));
     if(d.comida === false){ box.innerHTML = `<div class="iacard"><img src="${foto}" alt=""><div class="iares"><b>🤔 Não parece comida.</b><span class="small muted">Tente outra foto, com o prato inteiro aparecendo.</span></div></div>`; return; }
     $('#c_n').value = d.refeicao; $('#c_k').value = d.kcal; $('#c_c').value = d.carbo; $('#c_p').value = d.proteina; $('#c_g').value = d.gordura;
     const conf = {alta:['ok','confiança alta'], media:['warn','confiança média'], baixa:['bad','confiança baixa: confira os números']}[d.confianca] || ['','' ];
