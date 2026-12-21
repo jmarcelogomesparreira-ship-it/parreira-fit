@@ -185,3 +185,12 @@ export async function foto(cfg, w=600, h=1000, rosto=false){
   return renderer.domElement.toDataURL('image/png');
 }
 export const disponivel = () => iniciar();
+export function atualizar(el, cfg){
+  const v = [...vistas].find(x=>x.el===el); if(!v || !v.obj) return false;
+  if(cfg.sexo !== v.cfg.sexo) return false;
+  v.cfg = {...v.cfg, ...cfg}; el.dataset.cfg = JSON.stringify(v.cfg);
+  v.cfg.inf = influencias(v.cfg.sexo, v.cfg.md);
+  const esc = cl((v.cfg.altura||165)/(v.cfg.sexo==='M'?178:166), 0.9, 1.1); v.obj.scale.setScalar(esc);
+  aplicarLook(v.obj, v.cfg);
+  return true;
+}

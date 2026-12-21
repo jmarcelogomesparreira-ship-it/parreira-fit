@@ -219,7 +219,9 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 .btn.insta{display:inline-flex;margin-top:10px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;text-decoration:none}
 .pubperfil .avimg,.pubperfil .av{margin:0 auto}
 .av3d{position:relative;aspect-ratio:140/250;width:100%}.av3d>svg{width:100%;height:100%;display:block;transition:opacity .3s}
-.av3d.ok>svg{opacity:0}.av3d .av3dcv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.av3d.ok>svg,.tem3d .av3d:not(.erro)>svg{opacity:0}
+.tem3d .av3d:not(.ok):not(.erro)::after{content:'';position:absolute;left:50%;top:45%;width:28px;height:28px;margin:-14px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--p);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}.av3d .av3dcv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .av3d.fit{aspect-ratio:1/1}
 .note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
@@ -878,9 +880,8 @@ function prevPesoMeta(){
   const p = perfilAtivo(), kg = +$('#pm_r').value, fs = faixaSaudavel(p), md = medidasNoPeso(p, kg);
   const t = tamanho(p.sexo, md.c, p.sexo==='M'?null:md.q), imc = kg/(fs.h*fs.h);
   const fora = imc<fs.lo ? ' <span class="tag bad">abaixo do saudável</span>' : imc>fs.hi ? ' <span class="tag warn">acima do saudável</span>' : ' <span class="tag ok">saudável</span>';
-  clearTimeout(S.tpm); S.tpm = setTimeout(montar3d, 60);
   $('#pm_v').innerHTML = `${n1(kg)} kg <span class="small muted">IMC ${n1(imc)}</span>${fora}`;
-  $('#pm_prev').innerHTML = `${avatarVivo(p, md, {feliz:true})}<div class="small" style="text-align:center">${t?`Roupa estimada: <b>${t.n} (${t.l})</b>`:''}</div>`;
+  trocarAvatar('#pm_prev', p, md, {feliz:true}, `<div class="small" style="text-align:center">${t?`Roupa estimada: <b>${t.n} (${t.l})</b>`:''}</div>`);
 }
 function salvarPesoMeta(){ const p=perfilAtivo(); DB.salvarPerfil({...p, pesoMeta:+$('#pm_r').value}); fecharModal(); toast('🎯 Peso meta salvo!'); render(); }
 
@@ -900,7 +901,7 @@ function modalLook(){
   <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>`);
   prevLook();
 }
-function prevLook(){ const p = perfilAtivo(); $('#lk_prev').innerHTML = avatarVivo({...p, look:S.look}, medidasAtuais(p), {feliz:true}); montar3d(); }
+function prevLook(){ const p = perfilAtivo(); trocarAvatar('#lk_prev', {...p, look:S.look}, medidasAtuais(p), {feliz:true}); }
 function salvarLook(){ const p=perfilAtivo(); DB.salvarPerfil({...p, look:S.look}); fecharModal(); toast('Avatar atualizado! ✨'); render(); }
 
 /* ---------- MEDIÇÃO GUIADA (fita métrica) + COMPOSIÇÃO CORPORAL ---------- */
@@ -1150,12 +1151,19 @@ function svgParaJpg(svg, fundo, W=600, H=800){
 
 /* ---------- AVATAR 3D (avatar3d.js) com o desenho 2D como reserva ---------- */
 function montar3d(){ try{ window.Avatar3D && Avatar3D.montar(); preencherRostos(); }catch(e){} }
-document.addEventListener('avatar3d', () => montar3d());
+document.addEventListener('avatar3d', () => { if(Avatar3D.disponivel()) document.documentElement.classList.add('tem3d'); montar3d(); });
 function cfg3d(p, md, opt={}){
   const L = lookAvatar(p);
   return {sexo:p.sexo==='M'?'M':'F', altura:p.altura||165, look:{pele:L.pele, cabelo:L.cabelo, estilo:L.estilo, roupa:L.roupa, barba:L.barba},
     corRoupa: L.roupa || cor('--p'),
     md:{c:md.c, q:md.q, b:md.b, braco:md.braco, coxa:md.coxa, imc:md.imc, musc:md.musc||0, pescoco:md.pescoco}, anim:opt.anim, fita:opt.fita};
+}
+// atualiza o boneco que já está na tela (sem recriar e sem piscar o desenho 2D)
+function trocarAvatar(sel, p, md, opt, depois=''){
+  const box = $(sel); if(!box) return;
+  const el = box.querySelector('.av3d.ok');
+  if(el && window.Avatar3D && Avatar3D.atualizar(el, cfg3d(p, md, opt))){ const x = box.querySelector('.depois'); if(x) x.innerHTML = depois; return; }
+  box.innerHTML = avatarVivo(p, md, opt) + `<div class="depois">${depois}</div>`; montar3d();
 }
 function avatarVivo(p, md, opt={}){
   return `<div class="av3d${opt.fita?' fit':''}" data-cfg="${esc(JSON.stringify(cfg3d(p, md, opt)))}">${avatarSVG(p, md, opt)}</div>`;
