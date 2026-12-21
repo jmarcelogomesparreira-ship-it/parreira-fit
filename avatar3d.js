@@ -44,9 +44,20 @@ export function influencias(sexo, md){
   inf.braco = resolve('braco', md.braco ?? (T.base.braco*0 + (sexo==='M'?30:27) + (md.imc-22)*0.9 + (md.musc||0)*4));
   inf.coxa = resolve('coxa', md.coxa ?? ((sexo==='M'?54:56) + (md.imc-22)*1.4 + (md.musc||0)*3));
   if(md.musc){ inf.busto += md.musc*0.4; inf.braco += md.musc*0.5; }
+  inf.liso = cl(md.liso ?? (sexo==='M' ? 0.6 : 0.75), 0, 1);
   return inf;
 }
 
+let logoTex = null;
+function texturaLogo(){
+  if(logoTex) return logoTex;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+  g.clearRect(0,0,512,128); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 80px Poppins, Arial, sans-serif'; if(g.letterSpacing!==undefined) g.letterSpacing = '3px';
+  g.fillText('PARREIRA FIT', 256, 68, 500);
+  logoTex = new THREE.CanvasTexture(c); logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 4; logoTex.flipY = false;
+  return logoTex;
+}
 const PELE = {'#f9d7bd':[1.22,1.12,1.08], '#eebc94':[1.05,1.0,0.98], '#c98d62':[0.86,0.76,0.7], '#8d5a3b':[0.6,0.46,0.4]};
 const CABELO_F = {rabo:'Hair_Long', solto:'Hair_Long', coque:'Hair_Buns', curto:'Hair_SimpleParted', raspado:'Hair_BuzzedFemale', Long:'Hair_Long', Buns:'Hair_Buns'};
 const CABELO_M = {curto:'Hair_SimpleParted', topete:'Hair_SimpleParted', raspado:'Hair_Buzzed', longo:'Hair_Long'};
@@ -69,6 +80,10 @@ function aplicarLook(obj, cfg){
     else if(n==='Legging') m.material.color.set('#3b2d5c');
     else if(n==='Short') m.material.color.set('#24292f');
     else if(n==='Tenis') m.material.color.set('#ffffff');
+    else if(n==='Sola') m.material.color.set('#3a3a46');
+    else if(n==='Faixa') m.material.color.copy(sexo==='M' ? corTop : new THREE.Color('#ffffff'));
+    else if(n==='Cos') m.material.color.copy(corTop).lerp(new THREE.Color('#ffffff'), sexo==='M'?0:0.15);
+    else if(n==='Logo'){ m.material.map = texturaLogo(); m.material.transparent = true; m.material.alphaTest = 0.35; m.material.color.set('#ffffff'); m.material.needsUpdate = true; m.renderOrder = 2; }
     if(m.morphTargetDictionary && cfg.inf){ for(const [k,v] of Object.entries(cfg.inf)){ const i = m.morphTargetDictionary[k]; if(i!=null) m.morphTargetInfluences[i] = v; } }
   });
 }
@@ -102,20 +117,35 @@ class Vista {
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8e7fa6, 2.1));
     const d = new THREE.DirectionalLight(0xffffff, 2.0); d.position.set(1.2, 2.6, 3.5); this.scene.add(d);
     const d2 = new THREE.DirectionalLight(0xffd6e6, 0.8); d2.position.set(-2, 1.5, -2); this.scene.add(d2);
+    const rosto = new THREE.SpotLight(0xfff4ea, 6, 4, 0.35, 0.6); rosto.position.set(0, 2.1, 1.8); rosto.target.position.set(0, 1.55, 0); this.scene.add(rosto, rosto.target);
+    if(!this.cfg.fita) this.cenario();
     this.cam = new THREE.PerspectiveCamera(24, 0.6, 0.1, 50);
-    const pr = new THREE.Mesh(new THREE.CircleGeometry(0.42, 40), new THREE.MeshBasicMaterial({color:0x2a1840, transparent:true, opacity:0.12}));
-    pr.rotation.x = -Math.PI/2; pr.position.y = 0.002; this.scene.add(pr);
+    const pr = this.cfg.fita ? null : new THREE.Mesh(new THREE.CircleGeometry(0.42, 40), new THREE.MeshBasicMaterial({color:0x2a1840, transparent:true, opacity:0.12}));
+    if(pr){ pr.rotation.x = -Math.PI/2; pr.position.y = 0.022; this.scene.add(pr); }
     this.pronto = this.montar();
     const arrasta = e => { if(!this.drag) return; this.vang = (e.clientX - this.drag)*0.012; this.ang += this.vang; this.drag = e.clientX; };
     this.cv.addEventListener('pointerdown', e => { this.drag = e.clientX; this.cv.setPointerCapture(e.pointerId); this.mov = 0; });
     this.cv.addEventListener('pointermove', e => { if(this.drag!=null){ this.mov += Math.abs(e.clientX-this.drag); arrasta(e); } });
     this.cv.addEventListener('pointerup', () => { if(this.mov < 6) this.festa(); this.drag = null; });
   }
+  cenario(){
+    const cor = new THREE.Color(this.cfg.corRoupa || '#ff4f7b');
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.04, 64), new THREE.MeshStandardMaterial({color:0x2b2b36, roughness:0.95}));
+    base.position.y = 0.0; this.scene.add(base);
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.012, 8, 80), new THREE.MeshStandardMaterial({color:cor, emissive:cor, emissiveIntensity:0.35}));
+    aro.rotation.x = Math.PI/2; aro.position.y = 0.02; this.scene.add(aro);
+    const ferro = new THREE.MeshStandardMaterial({color:0x9aa0aa, metalness:0.8, roughness:0.35}), anilha = new THREE.MeshStandardMaterial({color:0x1d1d24, roughness:0.6});
+    const halter = (x, z, ang) => { const g = new THREE.Group();
+      const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 12), ferro); barra.rotation.z = Math.PI/2; g.add(barra);
+      for(const s of [-1,1]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 20), anilha); p.rotation.z = Math.PI/2; p.position.x = s*0.1; g.add(p); }
+      g.position.set(x, 0.075, z); g.rotation.y = ang; this.scene.add(g); };
+    halter(0.42, 0.22, 0.5); halter(-0.45, 0.12, -0.3);
+  }
   async montar(){
     const [g, clips] = await modelo(this.cfg.sexo);
     this.obj = SkeletonUtils.clone(g.scene);
     const esc = cl((this.cfg.altura||165)/(this.cfg.sexo==='M'?178:166), 0.9, 1.1);
-    this.obj.scale.setScalar(esc);
+    this.obj.scale.setScalar(esc); if(!this.cfg.fita) this.obj.position.y = 0.02;
     this.cfg.inf = influencias(this.cfg.sexo, this.cfg.md);
     aplicarLook(this.obj, this.cfg);
     if(this.cfg.fita) fita(this.obj, this.cfg);
@@ -125,7 +155,7 @@ class Vista {
     this.mixer.update(Math.random()*2);
     const alt = MED[this.cfg.sexo==='M'?'M':'F'].niveis.altura*esc;
     if(this.cfg.fita){ const nv = MED[this.cfg.sexo==='M'?'M':'F'].niveis; const y = this.cfg.fita==='braco'?nv.braco_z:nv[this.cfg.fita]; const xo = this.cfg.fita==='braco' ? -0.22 : this.cfg.fita==='coxa' ? -0.08 : 0; this.cam.position.set(xo, y*esc+0.12, 1.9); this.cam.lookAt(xo, y*esc-0.06, 0); this.cam.fov = 30; }
-    else { this.cam.position.set(0, alt*0.55, 4.5); this.cam.lookAt(0, alt*0.5, 0); }
+    else { this.cam.position.set(0, alt*0.56, 4.9); this.cam.lookAt(0, alt*0.47, 0); }
     this.cam.updateProjectionMatrix();
     this.el.classList.add('ok'); this.el.appendChild(this.cv);
   }
@@ -140,7 +170,7 @@ class Vista {
     if(!this.obj) return;
     const w = Math.round(this.el.clientWidth), h = Math.round(this.el.clientHeight);
     if(!w || !h) return;
-    const dpr = Math.min(2, window.devicePixelRatio||1);
+    const dpr = (navigator.deviceMemory||4) <= 3 ? 1 : Math.min(2, window.devicePixelRatio||1);
     if(this.cv.width !== w*dpr || this.cv.height !== h*dpr){ this.cv.width = w*dpr; this.cv.height = h*dpr; }
     this.mixer.update(dt);
     if(this.drag==null){ this.vang *= 0.92; this.ang += this.vang; if(Math.abs(this.vang)<0.001) this.ang += (Math.sin((performance.now()-this.t0)/2600)*0.35 - this.ang)*0.02*(this.cfg.fita?0:1); }
@@ -188,7 +218,9 @@ export const disponivel = () => iniciar();
 export function atualizar(el, cfg){
   const v = [...vistas].find(x=>x.el===el); if(!v || !v.obj) return false;
   if(cfg.sexo !== v.cfg.sexo) return false;
+  const animAntes = v.cfg.anim || 'Idle_Loop';
   v.cfg = {...v.cfg, ...cfg}; el.dataset.cfg = JSON.stringify(v.cfg);
+  if((v.cfg.anim || 'Idle_Loop') !== animAntes) v.tocar(v.cfg.anim || 'Idle_Loop');
   v.cfg.inf = influencias(v.cfg.sexo, v.cfg.md);
   const esc = cl((v.cfg.altura||165)/(v.cfg.sexo==='M'?178:166), 0.9, 1.1); v.obj.scale.setScalar(esc);
   aplicarLook(v.obj, v.cfg);

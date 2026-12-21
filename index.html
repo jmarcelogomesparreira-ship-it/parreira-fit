@@ -223,6 +223,12 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 .tem3d .av3d:not(.ok):not(.erro)::after{content:'';position:absolute;left:50%;top:45%;width:28px;height:28px;margin:-14px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--p);animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}.av3d .av3dcv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .av3d.fit{aspect-ratio:1/1}
+.fala{position:relative;margin:10px auto 0;max-width:280px;background:var(--soft);border:1.5px solid var(--line);border-radius:16px;padding:8px 12px;font-size:.88rem;font-weight:600;text-align:center;animation:surge .4s ease}
+.fala::after{content:'';position:absolute;left:24%;bottom:-8px;width:14px;height:14px;background:var(--soft);border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:rotate(45deg)}
+.fala.festa{background:linear-gradient(135deg,#fff3c4,#ffe0ec);border-color:#f6c453}.fala.festa::after{background:#fff0d6;border-color:#f6c453}
+@keyframes surge{from{opacity:0;transform:translateY(6px)}}
+.maquina{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--soft)}.maquina input{width:100%;accent-color:var(--p);margin-top:6px}
+.avtag.tempo{background:linear-gradient(135deg,#7c5cff,#ff5577);color:#fff}
 .note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
 .daynav button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
@@ -837,7 +843,31 @@ function infoAvatar(p){
   const semanas = dif<0.5 ? 0 : Math.ceil(dif/rit.kg);
   return {hoje:hoje_, alvo, meta, sug, fs, tH, tM, dif, rit, semanas, data:addDias(hoje(), semanas*7)};
 }
-function cardAvatar(p){
+function mensagemAvatar(p){
+  const d = DB.dia(p.id, hoje()), mt = metas(p), m = macrosDoDia(d), h = new Date().getHours();
+  const faltaAgua = mt.agua - d.agua, faltaProt = mt.prot - Math.round(m.p);
+  const ok = faltaAgua<=0 && faltaProt<=0 && d.treino;
+  if(ok) return {txt:'Dia perfeito! Água, proteína e treino batidos. 🎉', anim:'Dance_Loop', festa:true};
+  const l = [];
+  if(!d.treino) l.push(h<12 ? 'Bom dia! Hoje tem treino? 🏋️' : 'Ainda não marcou o treino de hoje 🏋️');
+  if(faltaAgua>0) l.push(`Bora beber mais ${faltaAgua>=1000?n1(faltaAgua/1000)+' L':faltaAgua+' ml'} de água 💧`);
+  if(faltaProt>0) l.push(`Faltam ${faltaProt} g de proteína hoje 🍗`);
+  const i = Math.floor(Date.now()/60000) % l.length;
+  return {txt:l[i], anim:'Idle_Talking_Loop'};
+}
+function infoTempo(p, I, frac){
+  const kg = I.hoje.peso + (I.meta - I.hoje.peso)*frac;
+  const md = frac<=0 ? I.hoje : medidasNoPeso(p, kg);
+  const t = tamanho(p.sexo, md.c, p.sexo==='M'?null:md.q);
+  const data = addDias(hoje(), Math.round(I.semanas*7*frac));
+  return {kg, md, t, rot: frac<=0 ? 'Hoje' : new Date(data+'T12:00').toLocaleDateString('pt-BR',{month:'short', year:'2-digit'}).replace('.','')};
+}
+function rodapeCol(t, kg, tag, cls){ return `<div class="avtag ${cls||''}">${tag}</div>${t?`<div class="avsz">${t.n}<small>${t.l}</small></div>`:''}<div class="small muted">${n1(kg)} kg</div>`; }
+function maquinaTempo(v){
+  const p = perfilAtivo(), I = infoAvatar(p), x = infoTempo(p, I, v/100);
+  trocarAvatar('#avHoje', p, x.md, {anim: v>0 ? 'Idle_Loop' : S.animHoje}, rodapeCol(x.t, x.kg, x.rot, v>0?'tempo':''));
+}
+function cardAvatar(p, comFala){
   const I = infoAvatar(p), F = p.sexo!=='M', a = F?'a':'o';
   const desce = I.tH && I.tM ? I.tH.i - I.tM.i : 0;
   const mes = new Date(I.data+'T12:00').toLocaleDateString('pt-BR',{month:'short', year:'numeric'}).replace('.','');
@@ -846,16 +876,19 @@ function cardAvatar(p){
   else if(I.dif<0.5) msg = `Você já está no seu peso meta. Agora o foco é <b>definir</b>: manter o peso e trocar gordura por músculo. 💪`;
   else if(desce>0) msg = `No peso meta sua roupa desce <b>${desce} tamanho${desce>1?'s':''}</b> (${I.tH.n} → ${I.tM.n}). Previsão: <b>${mes}</b>, uns ${I.semanas>8?Math.round(I.semanas/4.3)+' meses':I.semanas+' semanas'} ${I.rit.fonte==='medidas'?'no ritmo das suas medidas':'no ritmo do seu plano'}.`;
   else msg = `No peso meta você perde uns <b>${n1(I.dif)} kg</b>; a roupa fica mais folgada, mas talvez ainda no mesmo número. Previsão: <b>${mes}</b>.`;
-  const col = (md, t, kg, tag, cls, o) => `<div class="avcol ${cls}">${avatarVivo(p, md, o)}<div class="avtag">${tag}</div>
-    ${t?`<div class="avsz">${t.n}<small>${t.l}</small></div>`:''}<div class="small muted">${n1(kg)} kg</div></div>`;
+  const col = (md, t, kg, tag, cls, o, id) => `<div class="avcol ${cls}"><div ${id?`id="${id}"`:''}>${avatarVivo(p, md, o)}<div class="depois">${rodapeCol(t, kg, tag)}</div></div></div>`;
   const mostraMeta = I.dif>=0.5 || p.objetivo==='ganhar';
+  const fala = comFala ? mensagemAvatar(p) : null; S.animHoje = fala?.anim;
   return `<div class="card avcard">
     <div class="row between"><h3>🧍 Seu avatar</h3><button class="btn line sm" onclick="modalLook()">🎨 Personalizar</button></div>
+    ${fala?`<div class="fala ${fala.festa?'festa':''}">${esc(fala.txt)}</div>`:''}
     <div class="avduo">
-      ${col(I.hoje, I.tH, I.hoje.peso, 'Hoje', '', {})}
+      ${col(I.hoje, I.tH, I.hoje.peso, 'Hoje', '', {anim:fala?.anim}, 'avHoje')}
       ${mostraMeta?`<div class="avseta"><span>➜</span><small>${I.semanas?(I.semanas>8?'~'+Math.round(I.semanas/4.3)+' meses':'~'+I.semanas+' sem'):''}</small></div>
       ${col(I.alvo, I.tM, I.meta, 'Meta', 'meta', {feliz:true, estrela:true})}`:''}
     </div>
+    ${mostraMeta && I.semanas>0 ? `<div class="maquina"><div class="row between small"><b>⏳ Máquina do tempo</b><span class="muted">hoje → meta</span></div>
+      <input type="range" min="0" max="100" value="0" step="1" oninput="maquinaTempo(this.value)"></div>` : ''}
     <div class="avmsg">${msg}</div>
     <div class="row between small" style="margin-top:10px;gap:8px"><span class="muted">Peso meta <b>${n1(I.meta)} kg</b>${p.pesoMeta?'':' (sugerido)'} · saudável p/ sua altura: ${n1(I.fs.pmin)} a ${n1(I.fs.pmax)} kg</span>
       <button class="btn ghost sm" onclick="modalPesoMeta()">Ajustar</button></div>
@@ -1152,11 +1185,22 @@ function svgParaJpg(svg, fundo, W=600, H=800){
 /* ---------- AVATAR 3D (avatar3d.js) com o desenho 2D como reserva ---------- */
 function montar3d(){ try{ window.Avatar3D && Avatar3D.montar(); preencherRostos(); }catch(e){} }
 document.addEventListener('avatar3d', () => { if(Avatar3D.disponivel()) document.documentElement.classList.add('tem3d'); montar3d(); });
+// quanto o corpo fica "liso" (menos definido): mais gordura = mais liso; quem treina pra ganhar massa fica mais marcado
+function lisura(p, md){
+  const F = p.sexo!=='M'; let bf = null;
+  try { const c = composicao(p); if(c) bf = c.bf; } catch(e){}
+  if(bf==null) bf = F ? 22 + (md.imc-22)*1.3 : 15 + (md.imc-23)*1.3;
+  if(md.peso && md.peso !== medidasAtuais(p).peso && bf!=null) bf += (md.peso - medidasAtuais(p).peso)*0.6;  // projeção na meta
+  let l = F ? (bf-14)/14 : (bf-8)/14;
+  if(p.objetivo==='ganhar') l -= 0.15; if(p.treinos==='5+') l -= 0.1;
+  l -= (md.musc||0)*0.35;
+  return Math.max(0.1, Math.min(1, l));
+}
 function cfg3d(p, md, opt={}){
   const L = lookAvatar(p);
   return {sexo:p.sexo==='M'?'M':'F', altura:p.altura||165, look:{pele:L.pele, cabelo:L.cabelo, estilo:L.estilo, roupa:L.roupa, barba:L.barba},
     corRoupa: L.roupa || cor('--p'),
-    md:{c:md.c, q:md.q, b:md.b, braco:md.braco, coxa:md.coxa, imc:md.imc, musc:md.musc||0, pescoco:md.pescoco}, anim:opt.anim, fita:opt.fita};
+    md:{c:md.c, q:md.q, b:md.b, braco:md.braco, coxa:md.coxa, imc:md.imc, musc:md.musc||0, pescoco:md.pescoco, liso:lisura(p, md)}, anim:opt.anim, fita:opt.fita};
 }
 // atualiza o boneco que já está na tela (sem recriar e sem piscar o desenho 2D)
 function trocarAvatar(sel, p, md, opt, depois=''){
@@ -1203,7 +1247,7 @@ function telaInicio(){
     <button class="btn ghost sm" style="flex:1" onclick="toggleTreino('${hoje()}')">${d.treino?'Desmarcar':'Treinei!'}</button>
   </div></div>
   <div class="card" style="cursor:pointer" onclick="ir('ranking')">${cardDesafio(p)}</div>
-  ${cardAvatar(p)}
+  ${cardAvatar(p, true)}
   ${cardRoupa(p)}
   <h2>Suas medalhas <span class="muted small">${ganhas.length}/${med.length}</span></h2>
   <div class="card"><div class="medals">${ganhas.slice(-4).reverse().map(m=>`<div class="medal"><div class="m">${m.m}</div><b>${m.t}</b><span>${m.d}</span></div>`).join('')}</div>
@@ -1853,7 +1897,7 @@ function verificarNivel(){
   if(p.nivelVisto == null){ DB.salvarPerfil({...p, nivelVisto:nv.n}); return; }
   if(nv.n > p.nivelVisto){
     DB.salvarPerfil({...p, nivelVisto:nv.n});
-    abrirModal(`<div class="center" style="padding:10px 0"><div style="font-size:4rem">${nv.emoji}</div><h2 style="margin:8px 0 4px">Subiu de nível!</h2>
+    abrirModal(`<div class="center" style="padding:10px 0"><div style="max-width:170px;margin:0 auto">${avatarVivo(p, medidasAtuais(p), {anim:'Dance_Loop', feliz:true})}</div><div style="font-size:2.4rem;margin-top:-6px">${nv.emoji}</div><h2 style="margin:8px 0 4px">Subiu de nível!</h2>
       <p>Agora você é <b>${nv.titulo}</b> · Nível ${nv.n}</p><button class="btn full" style="margin-top:16px" onclick="fecharModal();cardInstagram()">📸 Postar no Instagram</button>
       <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Bora! 💪</button></div>`);
   }

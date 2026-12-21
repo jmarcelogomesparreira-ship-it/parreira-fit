@@ -107,6 +107,21 @@ def construir(sexo):
         for _ in range(3): m = [0.5*m[i] + 0.5*(sum(m[j] for j in viz[i])/len(viz[i]) if viz[i] else m[i]) for i in range(len(m))]
         M[k] = m
     body.shape_key_add(name='Basis')
+    trava = {'Head','neck_01','hand_l','hand_r','foot_l','foot_r','ball_l','ball_r'} | {g.name for g in body.vertex_groups if any(t in g.name for t in ('index','middle','pinky','ring','thumb'))}
+    livre = [1.0 - min(1.0, wt(v, trava)) for v in me.vertices]
+    liso = [c.copy() for c in base]
+    for it in range(24):
+        fator = 0.5 if it % 2 == 0 else -0.53
+        nova = []
+        for i,c in enumerate(liso):
+            if not viz[i] or livre[i] <= 0: nova.append(c); continue
+            m = Vector((0,0,0))
+            for j in viz[i]: m += liso[j]
+            m /= len(viz[i])
+            nova.append(c + (m - c)*fator*livre[i])
+        liso = nova
+    sk = body.shape_key_add(name='liso')
+    for i in range(len(base)): sk.data[i].co = liso[i]
     for k in M:
         sk = body.shape_key_add(name=k)
         for i in range(len(base)): sk.data[i].co = base[i] + nrm[i]*AMP[k]*M[k][i]
@@ -127,7 +142,7 @@ def construir(sexo):
     tab['niveis'] = {'cintura':zWaist,'quadril':zHip,'busto':zBust,'coxa':zCoxa,'pescoco':zNeck+0.03,'braco_x':xArm,'braco_z':zArm,'altura':max(v.z for v in base)}
     print(sexo, json.dumps(tab))
     # ---- roupas: copia faces do corpo, afasta pela normal
-    def roupa(nome, cortes, manter, off, cor):
+    def roupa(nome, cortes, manter, off, cor, uv=None):
         """cortes: planos (co, no) para cortes retos; manter(centro_da_face) decide o que fica"""
         bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.context.view_layer.objects.active = body
         bpy.ops.object.duplicate(); r = bpy.context.active_object; r.name = nome
@@ -139,6 +154,11 @@ def construir(sexo):
         apagar = [f for f in bm.faces if not manter(f.calc_center_median())]
         bmesh.ops.delete(bm, geom=apagar, context='FACES')
         soltos = [v for v in bm.verts if not v.link_faces]; bmesh.ops.delete(bm, geom=soltos, context='VERTS')
+        if uv:
+            w, z0, z1 = uv; lay = bm.loops.layers.uv.active
+            for f in bm.faces:
+                for lp in f.loops:
+                    c = lp.vert.co; lp[lay].uv = ((c.x + w)/(2*w), (c.z - z0)/(z1 - z0))
         bm.to_mesh(r.data); bm.free(); r.data.update()
         nr = [v.normal.copy() for v in r.data.vertices]; ps = [v.co.copy() for v in r.data.vertices]
         dd = [off(p) if callable(off) else off for p in ps]
@@ -146,20 +166,28 @@ def construir(sexo):
             for i in range(len(nr)): kb.data[i].co = kb.data[i].co + nr[i]*dd[i]
         mat = bpy.data.materials.new(nome); mat.use_nodes = True
         p = mat.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = cor; p.inputs['Roughness'].default_value = 0.8
+        if uv:   # textura branca só para o exportador manter as UVs (o app troca pelo logo)
+            img = bpy.data.images.get('branco4') or bpy.data.images.new('branco4', 4, 4); img.pixels = [1.0]*64
+            tx = mat.node_tree.nodes.new('ShaderNodeTexImage'); tx.image = img
+            mat.node_tree.links.new(tx.outputs['Color'], p.inputs['Base Color'])
         r.data.materials.clear(); r.data.materials.append(mat)
         return r
     Z = lambda z: ((0,0,z),(0,0,1)); X = lambda x: ((x,0,0),(1,0,0))
     if sexo=='F':
-        zt0, zt1, xt, zf = zBust-0.09, zNeck-0.035, xSh-0.01, zBust+0.11
+        zt0, zt1, xt, zf = zBust-0.09, zNeck-0.03, xSh-0.005, zBust+0.08
         def top_ok(c):
-            if not (zt0<c.z<zt1 and abs(c.x)<xt): return False
-            if c.z<zf: return True
-            if c.y>0.0: return c.z < zf+0.06 or 0.045<abs(c.x)<0.10   # costas: nadador
-            return 0.055<abs(c.x)<0.095                                  # alças na frente
-        roupa('Top', [Z(zt0), Z(zt1), Z(zf), Z(zf+0.06), X(xt), X(-xt), X(0.045), X(-0.045), X(0.055), X(-0.055), X(0.095), X(-0.095), X(0.10), X(-0.10)], top_ok,
+            if not (zt0<c.z<zt1): return False
+            if c.z<zf: return abs(c.x)<0.30
+            if abs(c.x)>=xt: return False
+            if c.y<0 and abs(c.x)<0.055 and c.z>zf+0.03: return False      # decote
+            return True
+        roupa('Top', [Z(zt0), Z(zt1), Z(zf), Z(zf+0.03), X(xt), X(-xt), X(0.055), X(-0.055)], top_ok,
               lambda co: 0.007 + 0.012*gauss(co.z, zBust, 0.05), (1,1,1,1))
+        roupa('Faixa', [Z(zt0), Z(zt0+0.022)], lambda c: zt0<c.z<zt0+0.022 and abs(c.x)<0.30, lambda co: 0.010 + 0.012*gauss(co.z, zBust, 0.05), (1,1,1,1))
+        roupa('Logo', [Z(zt0+0.026), Z(zt0+0.062), X(0.075), X(-0.075)], lambda c: zt0+0.026<c.z<zt0+0.062 and abs(c.x)<0.075 and c.y<0, lambda co: 0.0105 + 0.012*gauss(co.z, zBust, 0.05), (1,1,1,1), uv=(0.075, zt0+0.026, zt0+0.062))
         zl = zWaist-0.03
         roupa('Legging', [Z(zl), Z(0.115)], lambda c: 0.115<c.z<zl and abs(c.x)<0.42, 0.004, (1,1,1,1))
+        roupa('Cos', [Z(zl), Z(zl-0.035)], lambda c: zl-0.035<c.z<zl and abs(c.x)<0.42, 0.007, (1,1,1,1))
     else:
         zr0, zr1, xr, zg = zPel+0.02, zNeck-0.02, xSh-0.03, zSp3+0.05
         def reg_ok(c):
@@ -167,9 +195,13 @@ def construir(sexo):
             if c.z<zg: return True
             return (0.085<abs(c.x)<0.12) or (c.y>0 and abs(c.x)<0.12 and c.z<zg+0.05)
         roupa('Regata', [Z(zr0), Z(zr1), Z(zg), Z(zg+0.05), X(xr), X(-xr), X(0.085), X(-0.085), X(0.12), X(-0.12)], reg_ok, 0.008, (1,1,1,1))
+        roupa('Logo', [Z(zBust-0.035), Z(zBust+0.015), X(0.10), X(-0.10)], lambda c: zBust-0.035<c.z<zBust+0.015 and abs(c.x)<0.10 and c.y<0, 0.0115, (1,1,1,1), uv=(0.10, zBust-0.035, zBust+0.015))
         zs0, zs1 = zKnee+0.13, zPel+0.07
         roupa('Short', [Z(zs0), Z(zs1)], lambda c: zs0<c.z<zs1 and abs(c.x)<0.42, lambda co: 0.006+0.012*min(1,max(0,(zPel-co.z)/0.3)), (1,1,1,1))
+        roupa('Cos', [Z(zs1), Z(zs1-0.035)], lambda c: zs1-0.035<c.z<zs1 and abs(c.x)<0.42, 0.009, (1,1,1,1))
+        roupa('Faixa', [Z(zs0), Z(zs0+0.02)], lambda c: zs0<c.z<zs0+0.02 and abs(c.x)<0.42, lambda co: 0.009+0.012*min(1,max(0,(zPel-co.z)/0.3)), (1,1,1,1))
     roupa('Tenis', [Z(0.095)], lambda c: c.z<0.095 and abs(c.x)<0.42, 0.011, (1,1,1,1))
+    roupa('Sola', [Z(0.028)], lambda c: c.z<0.028 and abs(c.x)<0.42, 0.015, (1,1,1,1))
     # ---- cabelos do pacote, presos no esqueleto do corpo
     hs = importar(f'{IN}/Hairs.glb')
     harm = [o for o in hs if o.type=='ARMATURE'][0]
