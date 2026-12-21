@@ -8,6 +8,10 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 |---|---|---|
 | ![Início](prints/inicio.png) | ![Progresso](prints/progresso.png) | ![Aparelhos](prints/aparelhos.png) |
 
+| Perfil | Ranking | Card Instagram |
+|---|---|---|
+| ![Perfil](prints/perfil.png) | ![Ranking](prints/ranking.png) | ![Card](prints/card-instagram.png) |
+
 | Mapa de músculos | Refeição com foto + IA | Relatório para a nutri |
 |---|---|---|
 | ![Mapa](prints/mapa-musculos.png) | ![Refeição](prints/refeicao-ia.png) | ![Relatório](prints/relatorio-nutri.png) |
@@ -24,6 +28,9 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 - **Diário**: copos de água, refeições do dia com macros, treino do dia.
 - **Roupa**: número e letra pela tabela média brasileira (cintura e quadril) e previsão do próximo número pelo ritmo das medidas (ou pelo plano de calorias, quando ainda há poucas medições).
 - **Progresso**: gráficos de peso e medidas, água/calorias dos últimos 14 dias, histórico.
+- **Perfil gamificado**: XP por constância (água, refeições, treino, proteína, medições, medalhas), 10 níveis com títulos (Iniciante → Lenda, versão feminina e masculina), foto ou avatar, apelido e academia.
+- **Ranking da semana** (zera toda segunda): Geral, Minha academia e Academias (Dumble, Sky Fit, Evolução, Alto Nível), pódio e títulos tipo "Rainha da Sky Fit". Só por constância; peso e medidas nunca aparecem. *Na demonstração as outras alunas são fictícias.*
+- **Desafio da semana** definido pelo treinador (+200 XP) e **card para Instagram** (stories 1080×1920).
 - **17 medalhas** (água, proteína, calorias, treinos, sequência, quilos, cintura, desceu um número).
 - **Mapa do corpo interativo, feminino e masculino** (desenho próprio, sem direitos de terceiros): toque no músculo e veja os aparelhos que trabalham ele; cada aparelho mostra os músculos principais e os que ajudam, de frente e de costas.
 - **Ilustrações anatômicas por aparelho** (feitas com IA, versão feminina e masculina; comandos em `ferramentas/comandos-ilustracoes.md`).
