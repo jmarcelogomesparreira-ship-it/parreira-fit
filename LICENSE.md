@@ -12,3 +12,6 @@ trabalhos derivados sob a mesma licença.
   https://www.z-anatomy.com, que por sua vez usa **BodyParts3D, © The Database Center for Life Science** (CC BY-SA 2.1 Japão).
   Alterações: seleção de 151 músculos e do esqueleto, agrupamento em 17 grupos, redução de polígonos e compressão.
 - **Ilustrações dos aparelhos** (`midia/`): geradas com IA para o Parreira Fit.
+
+## Avatar 3D
+- Personagens: **Universal Base Characters** (versão gratuita) e animações da **Universal Animation Library**, de **Quaternius** (https://quaternius.com), licença **CC0 1.0** (domínio público). Roupa de academia, tênis e variações de corpo (shape keys) feitas por nós com `ferramentas/avatar3d-construir.py`.

@@ -191,7 +191,7 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 @keyframes piscar{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .avolhos{transform-origin:70px 46px;animation:piscar 4s infinite}
 .wizdots{display:flex;gap:5px;margin:8px 0}.wizdots i{flex:1;height:5px;border-radius:9px;background:var(--line)}.wizdots i.ok{background:var(--ok)}.wizdots i.on{background:var(--p)}
-.wizfig{max-width:150px;margin:0 auto}.wizbal{font-size:4.5rem;text-align:center;padding:30px 0}
+.wizfig{max-width:230px;margin:0 auto}.wizbal{font-size:4.5rem;text-align:center;padding:30px 0}
 .wizin{display:flex;align-items:center;gap:8px;margin-top:10px}.wizin input{font-size:1.8rem;font-weight:800;text-align:center}.wizin span{font-weight:700;color:var(--muted)}
 @keyframes fitap{0%,100%{opacity:1}50%{opacity:.55}}.fita{animation:fitap 1.2s infinite}
 .comp{margin-top:8px}.compv{font-size:2.2rem;font-weight:800;line-height:1}.compv small{font-size:1rem}
@@ -218,12 +218,17 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 .avpick .avtroca{width:auto!important;padding:0 10px;font-size:.72rem!important;font-weight:600;color:var(--p)}
 .btn.insta{display:inline-flex;margin-top:10px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;text-decoration:none}
 .pubperfil .avimg,.pubperfil .av{margin:0 auto}
+.av3d{position:relative;aspect-ratio:140/250;width:100%}.av3d>svg{width:100%;height:100%;display:block;transition:opacity .3s}
+.av3d.ok>svg{opacity:0}.av3d .av3dcv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.av3d.fit{aspect-ratio:1/1}
 .note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
 .daynav button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
 .login-hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
 @media(max-width:380px){.grid3{grid-template-columns:1fr 1fr}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">import * as A from './avatar3d.js'; window.Avatar3D = A; document.dispatchEvent(new Event('avatar3d'));</script>
 </head>
 <body>
 <div id="defsCorpo"></div>
@@ -537,6 +542,7 @@ function render(){
   const T = {inicio:telaInicio, diario:telaDiario, progresso:telaProgresso, aparelhos:telaAparelhos, perfil:telaPerfil, ranking:telaRanking, painel:telaPainel, config:telaConfig, aluna:telaAlunaTreinador};
   root.innerHTML = (T[S.tab]||telaInicio)();
   pos[S.tab] && pos[S.tab]();
+  montar3d();
   setTimeout(verificarNivel, 400);
   window.scrollTo(0,0);
 }
@@ -739,8 +745,8 @@ function ritmoKgSemana(p){
 
 const PELES = ['#f9d7bd','#eebc94','#c98d62','#8d5a3b'];
 const CABELOS = ['#2b1d14','#6b3f22','#c48a3f','#e9c46a','#b4385a'];
-const ESTILOS = {F:[['rabo','Rabo de cavalo'],['solto','Solto'],['coque','Coque']], M:[['curto','Curto'],['topete','Topete'],['raspado','Raspado']]};
-function lookAvatar(p){ const l = p.look||{}; return {pele:l.pele||PELES[1], cabelo:l.cabelo||CABELOS[0], estilo:l.estilo||(p.sexo==='M'?'curto':'rabo'), roupa:l.roupa||null}; }
+const ESTILOS = {F:[['rabo','Longo'],['coque','Coque'],['curto','Curto'],['raspado','Raspado']], M:[['curto','Social'],['raspado','Raspado'],['longo','Longo']]};
+function lookAvatar(p){ const l = p.look||{}; return {pele:l.pele||PELES[1], cabelo:l.cabelo||CABELOS[0], estilo:l.estilo||(p.sexo==='M'?'curto':'rabo'), roupa:l.roupa||null, barba:!!l.barba}; }
 
 // caminho suave (Catmull-Rom → Bézier) por uma lista de pontos, fechado
 function suave(pts){
@@ -812,7 +818,7 @@ function avatarSVG(p, md, opt={}){
   <ellipse cx="${X-29}" cy="46" rx="4" ry="6" fill="${pele}" stroke="${ln}" stroke-width="1"/><ellipse cx="${X+29}" cy="46" rx="4" ry="6" fill="${pele}" stroke="${ln}" stroke-width="1"/>
   <g class="avolhos"><ellipse cx="${X-10}" cy="46" rx="3.6" ry="4.4" fill="#2b2340"/><ellipse cx="${X+10}" cy="46" rx="3.6" ry="4.4" fill="#2b2340"/>
   <circle cx="${X-8.8}" cy="44.4" r="1.3" fill="#fff"/><circle cx="${X+11.2}" cy="44.4" r="1.3" fill="#fff"/></g>
-  <ellipse cx="${X-17}" cy="55" rx="5" ry="3" fill="#ff7a93" opacity=".35"/><ellipse cx="${X+17}" cy="55" rx="5" ry="3" fill="#ff7a93" opacity=".35"/>
+  ${F?`<ellipse cx="${X-17}" cy="55" rx="5" ry="3" fill="#ff7a93" opacity=".35"/><ellipse cx="${X+17}" cy="55" rx="5" ry="3" fill="#ff7a93" opacity=".35"/>`:''}
   <path d="M${X-6},57 Q${X},${opt.feliz?64:61} ${X+6},57" stroke="#2b2340" stroke-width="2" fill="none" stroke-linecap="round"/>
   ${cabeloFrente}
   ${F && L.estilo==='rabo' ? `<rect x="${X+19}" y="26" width="6" height="5" rx="2" transform="rotate(30 ${X+22} 28)" fill="${top}"/>`:''}
@@ -838,7 +844,7 @@ function cardAvatar(p){
   else if(I.dif<0.5) msg = `Você já está no seu peso meta. Agora o foco é <b>definir</b>: manter o peso e trocar gordura por músculo. 💪`;
   else if(desce>0) msg = `No peso meta sua roupa desce <b>${desce} tamanho${desce>1?'s':''}</b> (${I.tH.n} → ${I.tM.n}). Previsão: <b>${mes}</b>, uns ${I.semanas>8?Math.round(I.semanas/4.3)+' meses':I.semanas+' semanas'} ${I.rit.fonte==='medidas'?'no ritmo das suas medidas':'no ritmo do seu plano'}.`;
   else msg = `No peso meta você perde uns <b>${n1(I.dif)} kg</b>; a roupa fica mais folgada, mas talvez ainda no mesmo número. Previsão: <b>${mes}</b>.`;
-  const col = (md, t, kg, tag, cls, o) => `<div class="avcol ${cls}">${avatarSVG(p, md, o)}<div class="avtag">${tag}</div>
+  const col = (md, t, kg, tag, cls, o) => `<div class="avcol ${cls}">${avatarVivo(p, md, o)}<div class="avtag">${tag}</div>
     ${t?`<div class="avsz">${t.n}<small>${t.l}</small></div>`:''}<div class="small muted">${n1(kg)} kg</div></div>`;
   const mostraMeta = I.dif>=0.5 || p.objetivo==='ganhar';
   return `<div class="card avcard">
@@ -872,8 +878,9 @@ function prevPesoMeta(){
   const p = perfilAtivo(), kg = +$('#pm_r').value, fs = faixaSaudavel(p), md = medidasNoPeso(p, kg);
   const t = tamanho(p.sexo, md.c, p.sexo==='M'?null:md.q), imc = kg/(fs.h*fs.h);
   const fora = imc<fs.lo ? ' <span class="tag bad">abaixo do saudável</span>' : imc>fs.hi ? ' <span class="tag warn">acima do saudável</span>' : ' <span class="tag ok">saudável</span>';
+  clearTimeout(S.tpm); S.tpm = setTimeout(montar3d, 60);
   $('#pm_v').innerHTML = `${n1(kg)} kg <span class="small muted">IMC ${n1(imc)}</span>${fora}`;
-  $('#pm_prev').innerHTML = `${avatarSVG(p, md, {feliz:true})}<div class="small" style="text-align:center">${t?`Roupa estimada: <b>${t.n} (${t.l})</b>`:''}</div>`;
+  $('#pm_prev').innerHTML = `${avatarVivo(p, md, {feliz:true})}<div class="small" style="text-align:center">${t?`Roupa estimada: <b>${t.n} (${t.l})</b>`:''}</div>`;
 }
 function salvarPesoMeta(){ const p=perfilAtivo(); DB.salvarPerfil({...p, pesoMeta:+$('#pm_r').value}); fecharModal(); toast('🎯 Peso meta salvo!'); render(); }
 
@@ -886,13 +893,14 @@ function modalLook(){
   <label>Tom de pele</label><div class="bolas">${bolas(PELES,'pele')}</div>
   <label>Cabelo</label><div class="bolas">${bolas(CABELOS,'cabelo')}</div>
   <div class="seg" style="margin-top:8px">${ESTILOS[F?'F':'M'].map(([k,t])=>`<button type="button" class="${L.estilo===k?'on':''}" onclick="S.look.estilo='${k}';seg(this);prevLook()">${t}</button>`).join('')}</div>
+  ${F?'':`<label class="chk"><input type="checkbox" ${L.barba?'checked':''} onchange="S.look.barba=this.checked;prevLook()"> Barba</label>`}
   <label>Cor do ${F?'top':'regata'}</label><div class="bolas">${['#ff4f7b','#7c5cff','#10b981','#f59e0b','#0ea5e9','#111827'].map(c=>`<button type="button" class="bola ${L.roupa===c?'on':''}" style="background:${c}" onclick="S.look.roupa='${c}';seg(this);prevLook()"></button>`).join('')}</div>
   <p class="small muted" style="margin-top:10px">O formato do corpo vem das suas medidas; aqui é só o visual.</p>
   <button class="btn full" style="margin-top:14px" onclick="salvarLook()">Salvar</button>
   <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>`);
   prevLook();
 }
-function prevLook(){ const p = perfilAtivo(); $('#lk_prev').innerHTML = avatarSVG({...p, look:S.look}, medidasAtuais(p), {feliz:true}); }
+function prevLook(){ const p = perfilAtivo(); $('#lk_prev').innerHTML = avatarVivo({...p, look:S.look}, medidasAtuais(p), {feliz:true}); montar3d(); }
 function salvarLook(){ const p=perfilAtivo(); DB.salvarPerfil({...p, look:S.look}); fecharModal(); toast('Avatar atualizado! ✨'); render(); }
 
 /* ---------- MEDIÇÃO GUIADA (fita métrica) + COMPOSIÇÃO CORPORAL ---------- */
@@ -928,7 +936,7 @@ function passoMedida(){
   abrirModal(`<div class="wiz">
     <div class="row between small muted"><span>📏 Medição guiada · ${W.i+1} de ${G.length}</span><a href="#" style="color:var(--p)" onclick="event.preventDefault();fecharModal();modalMedida()">digitar tudo de uma vez</a></div>
     <div class="wizdots">${G.map((x,i)=>`<i class="${i<W.i?'ok':i===W.i?'on':''}"></i>`).join('')}</div>
-    <div class="wizfig">${g.k==='peso'?'<div class="wizbal">⚖️</div>':avatarSVG(p, md, {fita:g.k})}</div>
+    <div class="wizfig">${g.k==='peso'?'<div class="wizbal">⚖️</div>':avatarVivo(p, {...md, pescoco:W.vals.pescoco||ultimaMedida(p.id,'pescoco')}, {fita:g.k})}</div>
     <h2 style="margin:4px 0 2px">${g.t}${g.opc?' <span class="tag">opcional</span>':''}</h2>
     <p class="small"><b>Como medir:</b> ${g.dica}</p>
     <p class="small muted" style="margin-top:4px"><b>Pra que serve:</b> ${g.serve}</p>
@@ -1138,6 +1146,30 @@ function svgParaJpg(svg, fundo, W=600, H=800){
     const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width=W; c.height=H; const g = c.getContext('2d');
       g.fillStyle=fundo; g.fillRect(0,0,W,H); g.fillStyle='rgba(0,0,0,.05)'; g.fillRect(0,H*0.8,W,H*0.2); g.drawImage(img, (W-400)/2, 50, 400, 714); ok(c.toDataURL('image/jpeg',.82)); };
     img.onerror = () => ok(''); img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); });
+}
+
+/* ---------- AVATAR 3D (avatar3d.js) com o desenho 2D como reserva ---------- */
+function montar3d(){ try{ window.Avatar3D && Avatar3D.montar(); preencherRostos(); }catch(e){} }
+document.addEventListener('avatar3d', () => montar3d());
+function cfg3d(p, md, opt={}){
+  const L = lookAvatar(p);
+  return {sexo:p.sexo==='M'?'M':'F', altura:p.altura||165, look:{pele:L.pele, cabelo:L.cabelo, estilo:L.estilo, roupa:L.roupa, barba:L.barba},
+    corRoupa: L.roupa || cor('--p'),
+    md:{c:md.c, q:md.q, b:md.b, braco:md.braco, coxa:md.coxa, imc:md.imc, musc:md.musc||0, pescoco:md.pescoco}, anim:opt.anim, fita:opt.fita};
+}
+function avatarVivo(p, md, opt={}){
+  return `<div class="av3d${opt.fita?' fit':''}" data-cfg="${esc(JSON.stringify(cfg3d(p, md, opt)))}">${avatarSVG(p, md, opt)}</div>`;
+}
+S.rostos = {};
+function chaveRosto(pp){ const md = medidasAtuais(pp); return pp.id+'|'+JSON.stringify(pp.look||{})+'|'+Math.round(md.c)+'|'+Math.round(md.q)+'|'+Math.round(md.imc); }
+function preencherRostos(){
+  if(!window.Avatar3D) return;
+  document.querySelectorAll('[data-rosto]:not(.r3)').forEach(async el => {
+    el.classList.add('r3'); const pp = mem.perfis[el.dataset.rosto]; if(!pp) return;
+    const k = chaveRosto(pp);
+    try { if(!S.rostos[k]) S.rostos[k] = Avatar3D.foto(cfg3d(pp, medidasAtuais(pp)), 256, 256, true);
+      const url = await S.rostos[k]; if(url) el.innerHTML = `<img src="${url}" alt="" style="width:100%;height:100%;object-fit:cover">`; } catch(e){}
+  });
 }
 
 function telaInicio(){
@@ -1730,7 +1762,8 @@ function fotoDoForm(inp){
 function avatarHTML(e, tam=42){
   const st=`width:${tam}px;height:${tam}px;border-radius:${Math.round(tam*.34)}px;font-size:${Math.round(tam*.5)}px`;
   if(usaFoto(e)) return `<img src="${esc(e.foto)}" class="avimg" style="${st}" alt="">`;
-  if(e.avatar==='corpo'){ const pp = mem.perfis[e.id] || e; return `<div class="av avrosto" style="${st}">${avatarSVG(pp, medidasAtuais(pp), {rosto:true})}</div>`; }
+  if(e.avatar==='corpo'){ const pp = mem.perfis[e.id] || e;
+    return `<div class="av avrosto" style="${st}" ${mem.perfis[e.id]?`data-rosto="${e.id}"`:''}>${avatarSVG(pp, medidasAtuais(pp), {rosto:true})}</div>`; }
   if(e.avatar) return `<div class="av" style="${st}">${e.avatar}</div>`;
   return `<div class="av" style="${st};font-size:${Math.round(tam*.36)}px">${esc(iniciais(e.nome))}</div>`;
 }
@@ -1839,9 +1872,10 @@ async function cardInstagram(){
   const cx=W/2, cy=520, r=190;
   if(!usaFoto(p) && p.avatar==='corpo'){
     g.fillStyle='rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx,cy,r+40,0,Math.PI*2); g.fill();
-    const s = avatarSVG(p, medidasAtuais(p), {feliz:true, cor:lookAvatar(p).roupa||cor('--p')}).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="500" ');
-    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); await new Promise(ok=>{ im.onload=ok; im.onerror=ok; });
-    g.drawImage(im, cx-144, 275, 288, 514);
+    let src = null; try { if(window.Avatar3D) src = await Avatar3D.foto(cfg3d(p, medidasAtuais(p)), 600, 1000); } catch(e){}
+    if(!src) src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(p, medidasAtuais(p), {feliz:true, cor:lookAvatar(p).roupa||cor('--p')}).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="500" '));
+    const im = new Image(); im.src = src; await new Promise(ok=>{ im.onload=ok; im.onerror=ok; });
+    g.drawImage(im, cx-165, 240, 330, 550);
   } else { g.save(); g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fillStyle='rgba(255,255,255,.25)'; g.fill(); g.clip();
   if(usaFoto(p)){ const im=new Image(); im.src=p.foto; await new Promise(ok=>{ im.onload=ok; im.onerror=ok; }); g.drawImage(im, cx-r, cy-r, r*2, r*2); }
   else { g.fillStyle='#fff'; g.font=F(400,190); g.textBaseline='middle'; g.fillText(p.avatar || iniciais(p.nome), cx, cy+10); g.textBaseline='alphabetic'; }
@@ -2070,7 +2104,7 @@ function telaConfig(){
 }
 
 /* ---------------- modal, backup, exemplo ---------------- */
-function abrirModal(h){ const sh=$('#sheet'); sh.innerHTML=h; sh.scrollTop=0; $('#modal').classList.add('on'); }
+function abrirModal(h){ const sh=$('#sheet'); sh.innerHTML=h; sh.scrollTop=0; $('#modal').classList.add('on'); montar3d(); }
 function fecharModal(){ $('#modal').classList.remove('on'); }
 function exportar(){ const b=new Blob([JSON.stringify(mem,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='parreira-fit-backup-'+hoje()+'.json'; a.click(); }
 function importar(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.perfis) throw 0; if(!confirm('Substituir os dados deste aparelho pelo backup?')) return; mem=d; memSave(); toast('Backup restaurado'); render(); }catch(e){ toast('Arquivo inválido'); } }; r.readAsText(f); }
