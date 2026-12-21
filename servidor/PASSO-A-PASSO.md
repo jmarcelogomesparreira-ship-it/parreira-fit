@@ -10,7 +10,7 @@ Se o Gemini falhar ou bater o limite do dia, o servidor tenta a IA de visão da 
 ## 1. Chave do Gemini (Google AI Studio)
 1. Entre em **aistudio.google.com** com sua conta Google.
 2. Clique em **Get API key** → **Create API key**.
-3. Copie a chave (começa com `AIza...`). **Não mande essa chave para ninguém nem cole no app**: ela só vai na Cloudflare (passo 3).
+3. Copie a chave (começa com `AQ.` ou, nas antigas, `AIza`). **Não mande essa chave para ninguém nem cole no app**: ela só vai na Cloudflare (passo 3).
 
 ## 2. Conta na Cloudflare
 1. Crie a conta grátis em **dash.cloudflare.com** (não pede cartão).
