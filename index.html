@@ -202,6 +202,18 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 .medgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
 .medgrid div{background:var(--soft);border-radius:12px;padding:8px 10px}.medgrid span{display:block;font-size:.72rem;color:var(--muted)}.medgrid b{font-size:1.05rem}.medgrid small{font-size:.7rem;color:var(--muted)}
 .medgrid .vazio{opacity:.55}
+.avpick .avcorpo{padding:0;overflow:hidden;background:var(--soft)}.avpick .avcorpo svg{width:100%;height:100%}
+.avrosto{overflow:hidden;padding:0;background:var(--soft)!important}.avrosto svg{width:100%;height:100%;display:block}
+.cmp{position:relative;border-radius:16px;overflow:hidden;background:#000;touch-action:none;user-select:none;aspect-ratio:3/4;max-width:380px;margin:0 auto}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cmpA{position:absolute;inset:0 auto 0 0;overflow:hidden}.cmpA img{max-width:none;height:100%}
+.cmpL{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.4)}
+.cmpL span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#333;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cmpt{position:absolute;top:10px;font-style:normal;font-size:.75rem;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:99px}.cmpt.l{left:10px}.cmpt.r{right:10px}
+.fotolist{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px}.fotolist div{flex:0 0 72px;text-align:center}
+.fotolist img{width:72px;height:96px;object-fit:cover;border-radius:10px;cursor:pointer;display:block}.fotolist span{font-size:.7rem;color:var(--muted)}
+.fotovazio{text-align:center;font-size:2.4rem;padding:24px 0;background:var(--soft);border-radius:16px}
+.fotodicas div{padding:7px 0;border-bottom:1px solid var(--line)}
 .note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
 .daynav button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
@@ -254,7 +266,7 @@ const DB = {
   perfis(){ return Object.values(mem.perfis).sort((a,b)=>a.nome.localeCompare(b.nome)); },
   perfil(id){ return mem.perfis[id] || null; },
   salvarPerfil(p){ mem.perfis[p.id] = {...(mem.perfis[p.id]||{}), ...p}; memSave(); return mem.perfis[p.id]; },
-  excluirPerfil(id){ delete mem.perfis[id]; delete mem.medidas[id]; delete mem.dias[id]; if(mem.ativo===id) mem.ativo=null; memSave(); },
+  excluirPerfil(id){ try{ FotoDB.apagarDe(id); }catch(e){} delete mem.perfis[id]; delete mem.medidas[id]; delete mem.dias[id]; if(mem.ativo===id) mem.ativo=null; memSave(); },
   medidas(id){ return (mem.medidas[id]||[]).slice().sort((a,b)=>a.data.localeCompare(b.data)); },
   addMedida(id, m){ (mem.medidas[id] ||= []).push({id:uid(), ...m}); memSave(); },
   delMedida(id, mid){ mem.medidas[id] = (mem.medidas[id]||[]).filter(m=>m.id!==mid); memSave(); },
@@ -579,7 +591,7 @@ function formPerfil(p, comMedidas){
     <div class="grid2"><div><label>Apelido (aparece no ranking)</label><input id="f_apel" value="${esc(p.apelido||'')}" placeholder="Ex.: Aninha"></div>
     <div><label>Academia</label><select id="f_acad">${ACADEMIAS.map(a=>`<option ${(p.academia||'')===a?'selected':''}>${a}</option>`).join('')}</select></div></div>
     <label>Avatar</label>
-    <div class="avpick" id="f_av">${AVATARES.map(a=>`<button type="button" class="${p.avatar===a?'on':''}" data-v="${a}" onclick="seg(this)">${a}</button>`).join('')}</div>
+    <div class="avpick" id="f_av"><button type="button" class="avcorpo ${p.avatar==='corpo'?'on':''}" data-v="corpo" onclick="seg(this)" title="Meu avatar">${avatarSVG({...p, sexo:p.sexo||'F'}, medidasAtuais({...p, sexo:p.sexo||'F'}), {rosto:true})}</button>${AVATARES.map(a=>`<button type="button" class="${p.avatar===a?'on':''}" data-v="${a}" onclick="seg(this)">${a}</button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="f_rank" ${p.mostrarRanking===false?'':'checked'}> Aparecer no ranking (só apelido, nível e pontos)</label>
     <label>Objetivo</label>
     <select id="f_obj">${Object.entries(OBJ).map(([k,o])=>`<option value="${k}" ${p.objetivo===k?'selected':''}>${o.t}</option>`).join('')}</select>
@@ -765,7 +777,7 @@ function avatarSVG(p, md, opt={}){
       fita = tira(px, py, arm+3, Math.atan2(dy,dx)*180/Math.PI-90); }
     else if(opt.fita==='coxa'){ fita = tira(X-H*0.47, 164, th*0.98+2, -4); }
   }
-  return `<svg class="avsvg" viewBox="0 0 140 250" role="img" aria-label="Avatar">
+  return `<svg class="avsvg" ${opt.rosto?'viewBox="31 4 78 78"':'viewBox="0 0 140 250"'} role="img" aria-label="Avatar">
   <defs><clipPath id="${id}t"><path d="${torso}"/></clipPath>
   <radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(40,20,60,.22)"/><stop offset="1" stop-color="rgba(40,20,60,0)"/></radialGradient></defs>
   <ellipse cx="${X}" cy="242" rx="${Math.max(36,H+16)}" ry="7" fill="url(#${id}g)"/>
@@ -1006,6 +1018,116 @@ function medidasComGordura(p){
     return {...m, gordura: c ? Math.round(c.bf*10)/10 : null}; });
 }
 
+/* ---------- FOTOS DE EVOLUÇÃO (ficam só no aparelho, em IndexedDB) ---------- */
+const FotoDB = {
+  _db:null,
+  abrir(){ if(this._db) return Promise.resolve(this._db);
+    return new Promise((ok,err)=>{ if(!window.indexedDB) return err('sem IndexedDB'); const r = indexedDB.open('parreira-fit-fotos', 1);
+      r.onupgradeneeded = () => { const s = r.result.createObjectStore('fotos', {keyPath:'id'}); s.createIndex('pid','pid'); };
+      r.onsuccess = () => { this._db = r.result; ok(r.result); }; r.onerror = () => err(r.error); }); },
+  async listar(pid){ const db = await this.abrir(); return new Promise(ok=>{ const q = db.transaction('fotos').objectStore('fotos').index('pid').getAll(pid);
+      q.onsuccess = () => ok((q.result||[]).sort((a,b)=>a.data.localeCompare(b.data))); q.onerror = () => ok([]); }); },
+  async salvar(f){ const db = await this.abrir(); return new Promise((ok,err)=>{ const t = db.transaction('fotos','readwrite'); t.objectStore('fotos').put(f); t.oncomplete = ok; t.onerror = () => err(t.error); }); },
+  async apagar(id){ const db = await this.abrir(); return new Promise(ok=>{ const t = db.transaction('fotos','readwrite'); t.objectStore('fotos').delete(id); t.oncomplete = ok; }); },
+  async apagarDe(pid){ for(const f of await this.listar(pid)) await this.apagar(f.id); }
+};
+const POSES = [['frente','Frente'],['lado','Lado'],['costas','Costas']];
+S.fotos = {}; S.pose = 'frente';
+async function carregarFotos(pid, rerender){
+  try { S.fotos[pid] = await FotoDB.listar(pid); } catch(e){ S.fotos[pid] = []; S.fotosErro = true; }
+  if(rerender) atualizarCardFotos();
+}
+function atualizarCardFotos(){ const el = $('#cardFotos'); if(el){ el.outerHTML = cardFotos(perfilAtivo(), el.dataset.trein==='1'); iniciarComparador(); } }
+function cardFotos(p, paraTreinador){
+  if(paraTreinador && !p.fotosTreinador) return `<div class="card" id="cardFotos" data-trein="1"><h3>📸 Fotos de evolução</h3><p class="small muted" style="margin-top:6px">${esc(p.nome.split(' ')[0])} não liberou as fotos para o treinador.</p></div>`;
+  const todas = S.fotos[p.id];
+  if(!todas){ carregarFotos(p.id, true); return `<div class="card" id="cardFotos" data-trein="${paraTreinador?1:0}"><h3>📸 Fotos de evolução</h3><p class="small muted">Carregando…</p></div>`; }
+  const fs = todas.filter(f=>f.pose===S.pose), A = fs[0], B = fs[fs.length-1];
+  const tabs = `<div class="seg" style="margin-top:10px">${POSES.map(([k,t])=>`<button class="${S.pose===k?'on':''}" onclick="S.pose='${k}';atualizarCardFotos()">${t} <span class="muted small">${todas.filter(f=>f.pose===k).length||''}</span></button>`).join('')}</div>`;
+  let comp = '';
+  if(fs.length>=2){
+    const dias = difDias(A.data, B.data);
+    comp = `<div class="cmp" id="cmp"><img src="${B.src}" alt=""><div class="cmpA" style="width:50%"><img src="${A.src}" alt=""></div><div class="cmpL" style="left:50%"><span>⇆</span></div>
+      <em class="cmpt l">${fmtD(A.data)}/${A.data.slice(2,4)}</em><em class="cmpt r">${fmtD(B.data)}/${B.data.slice(2,4)}</em></div>
+      <p class="small center" style="margin-top:6px">Arraste para comparar · <b>${dias} dias</b> de diferença${A.exemplo?' · <span class="tag">exemplo</span>':''}</p>`;
+  } else if(fs.length===1) comp = `<div class="cmp"><img src="${A.src}" alt=""></div><p class="small muted center" style="margin-top:6px">Primeira foto de ${S.pose} em ${fmtD(A.data)}. Tire a próxima daqui a umas 4 semanas pra comparar.</p>`;
+  else comp = `<div class="fotovazio">📸<p class="small muted">Nenhuma foto de <b>${POSES.find(x=>x[0]===S.pose)[1].toLowerCase()}</b> ainda.</p></div>`;
+  return `<div class="card" id="cardFotos" data-trein="${paraTreinador?1:0}">
+    <div class="row between"><h3>📸 Fotos de evolução</h3>${paraTreinador?'':`<button class="btn sm" onclick="modalNovaFoto()">+ Foto</button>`}</div>
+    ${tabs}<div style="margin-top:12px">${comp}</div>
+    ${fs.length?`<div class="fotolist">${fs.slice().reverse().map(f=>`<div><img src="${f.src}" alt="" onclick="verFoto('${f.id}')"><span>${fmtD(f.data)}/${f.data.slice(2,4)}</span></div>`).join('')}</div>`:''}
+    ${paraTreinador?'':`<label class="chk" style="margin-top:10px"><input type="checkbox" ${p.fotosTreinador?'checked':''} onchange="DB.salvarPerfil({...perfilAtivo(), fotosTreinador:this.checked});toast(this.checked?'Treinador pode ver suas fotos':'Fotos só para você')"> Deixar meu treinador ver estas fotos</label>`}
+    <p class="note" style="margin-top:6px">🔒 As fotos ficam só neste celular. Não vão para o ranking nem para o card do Instagram.</p></div>`;
+}
+function iniciarComparador(){
+  const el = $('#cmp'); if(!el) return;
+  const ajusta = () => { el.querySelector('.cmpA img').style.width = el.clientWidth+'px'; }; ajusta(); addEventListener('resize', ajusta, {once:true});
+  const mover = x => { const r = el.getBoundingClientRect(), pct = Math.max(0, Math.min(100, (x-r.left)/r.width*100));
+    el.querySelector('.cmpA').style.width = pct+'%'; el.querySelector('.cmpL').style.left = pct+'%'; };
+  let ativo = false;
+  el.onpointerdown = e => { ativo = true; el.setPointerCapture(e.pointerId); mover(e.clientX); };
+  el.onpointermove = e => { if(ativo) mover(e.clientX); };
+  el.onpointerup = el.onpointercancel = () => { ativo = false; };
+}
+function modalNovaFoto(){
+  abrirModal(`<h2 style="margin-top:0">📸 Nova foto de evolução</h2>
+  <div class="fotodicas small">
+    <div>📍 Sempre no <b>mesmo lugar</b>, com a <b>mesma luz</b> (de dia, de frente pra janela).</div>
+    <div>👕 Mesma roupa: top e short, ou roupa de treino justa.</div>
+    <div>📱 Celular na altura do umbigo, a uns 2 metros. Peça ajuda ou use o timer.</div>
+    <div>🧍 Corpo todo na foto, braços soltos, sem encolher a barriga.</div>
+    <div>📅 Uma vez por mês, de manhã, no mesmo dia da medição.</div></div>
+  <label>Posição</label><div class="seg" id="fp_pose">${POSES.map(([k,t])=>`<button type="button" class="${S.pose===k?'on':''}" data-v="${k}" onclick="seg(this)">${t}</button>`).join('')}</div>
+  <label>Data</label><input id="fp_data" type="date" value="${hoje()}" max="${hoje()}">
+  <input type="file" id="fp_arq" accept="image/*" style="display:none" onchange="salvarFoto(this)">
+  <button class="btn full" style="margin-top:16px" onclick="$('#fp_arq').click()">Escolher ou tirar foto</button>
+  <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>`);
+}
+function reduzirImagem(file, maxH=1100, q=.78){
+  return new Promise((ok,err)=>{ const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, maxH/img.height, 800/img.width); const c = document.createElement('canvas');
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', q)); };
+    img.onerror = () => { URL.revokeObjectURL(url); err('imagem inválida'); }; img.src = url; });
+}
+async function salvarFoto(inp){
+  const f = inp.files[0]; if(!f) return;
+  const p = perfilAtivo(), pose = segVal('fp_pose')||'frente', data = $('#fp_data').value||hoje();
+  try {
+    const src = await reduzirImagem(f);
+    await FotoDB.salvar({id:uid(), pid:p.id, pose, data, src});
+    S.pose = pose; await carregarFotos(p.id); fecharModal(); toast('📸 Foto salva!'); atualizarCardFotos();
+  } catch(e){ toast('Não deu pra salvar a foto neste navegador'); }
+}
+function verFoto(id){
+  const p = perfilAtivo(), f = (S.fotos[p.id]||[]).find(x=>x.id===id); if(!f) return;
+  const trein = mem.modo==='treinador';
+  abrirModal(`<img src="${f.src}" style="width:100%;border-radius:16px;display:block">
+    <p class="small muted center" style="margin-top:6px">${POSES.find(x=>x[0]===f.pose)[1]} · ${fmtDL(f.data)}</p>
+    ${trein?'':`<button class="btn danger full" style="margin-top:10px" onclick="apagarFoto('${id}')">Apagar foto</button>`}
+    <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Fechar</button>`);
+}
+async function apagarFoto(id){ if(!confirm('Apagar esta foto?')) return; const p = perfilAtivo(); await FotoDB.apagar(id); await carregarFotos(p.id); fecharModal(); atualizarCardFotos(); toast('Foto apagada'); }
+// demonstração: "fotos" de exemplo desenhadas com o avatar (não são pessoas reais)
+async function fotosExemplo(){
+  for(const p of DB.perfis()){
+    if(!String(p.id).startsWith('ex_')) continue;
+    const ms = DB.medidas(p.id); if(ms.length<2) continue;
+    if((await FotoDB.listar(p.id)).length) continue;
+    for(const m of [ms[0], ms[ms.length-1]]){
+      const md = {...medidasAtuais(p), peso:m.peso, c:m.cintura, q:m.quadril, b:m.busto||medidasAtuais(p).b, braco:m.braco, coxa:m.coxa, imc:m.peso/((p.altura/100)**2)};
+      const src = await svgParaJpg(avatarSVG(p, md, {cor:lookAvatar(p).roupa||'#ff5577'}), m===ms[0]?'#e9e4ef':'#e9e4ef');
+      await FotoDB.salvar({id:uid(), pid:p.id, pose:'frente', data:m.data, src, exemplo:true});
+    }
+  }
+}
+function svgParaJpg(svg, fundo, W=600, H=800){
+  return new Promise(ok=>{ const s = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="750" ').replace(/class="fita"[^>]*/g,'');
+    const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width=W; c.height=H; const g = c.getContext('2d');
+      g.fillStyle=fundo; g.fillRect(0,0,W,H); g.fillStyle='rgba(0,0,0,.05)'; g.fillRect(0,H*0.8,W,H*0.2); g.drawImage(img, (W-400)/2, 50, 400, 714); ok(c.toDataURL('image/jpeg',.82)); };
+    img.onerror = () => ok(''); img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); });
+}
+
 function telaInicio(){
   const p = perfilAtivo(), mt = metas(p), d = DB.dia(p.id, hoje());
   const kc = kcalDoDia(d), h = new Date().getHours();
@@ -1218,12 +1340,13 @@ function telaProgresso(){
   <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" onclick="modalMedidaGuiada()">📏 Medir (guiado)</button><button class="btn ghost" style="flex:1" onclick="relatorioNutri()">🧾 Relatório p/ nutri</button></div>
   ${cardAvatar(p)}
   ${cardComposicao(p)}
+  ${cardFotos(p)}
   ${blocoProgresso(p)}
   ${cardRoupa(p)}
   <h2>Medalhas <span class="muted small">${med.filter(m=>m.ok).length}/${med.length}</span></h2>
   <div class="card"><div class="medals">${med.map(m=>`<div class="medal ${m.ok?'':'lock'}"><div class="m">${m.m}</div><b>${m.t}</b><span>${m.d}</span></div>`).join('')}</div></div>`;
 }
-pos.progresso = () => desenharGraficos(perfilAtivo());
+pos.progresso = () => { desenharGraficos(perfilAtivo()); iniciarComparador(); };
 function modalMedida(){
   const p = perfilAtivo(); const u = DB.medidas(p.id).slice(-1)[0] || {};
   abrirModal(`<h2 style="margin-top:0">📏 Nova medição</h2>
@@ -1556,6 +1679,7 @@ function sequencia(p){ const ds=DB.dias(p.id); let s=0; for(let i=0;i<400;i++){ 
 function avatarHTML(e, tam=42){
   const st=`width:${tam}px;height:${tam}px;border-radius:${Math.round(tam*.34)}px;font-size:${Math.round(tam*.5)}px`;
   if(e.foto) return `<img src="${esc(e.foto)}" class="avimg" style="${st}" alt="">`;
+  if(e.avatar==='corpo'){ const pp = mem.perfis[e.id] || e; return `<div class="av avrosto" style="${st}">${avatarSVG(pp, medidasAtuais(pp), {rosto:true})}</div>`; }
   if(e.avatar) return `<div class="av" style="${st}">${e.avatar}</div>`;
   return `<div class="av" style="${st};font-size:${Math.round(tam*.36)}px">${esc(iniciais(e.nome))}</div>`;
 }
@@ -1661,10 +1785,17 @@ async function cardInstagram(){
   const F = (w,s) => `${w} ${s}px Poppins, system-ui, sans-serif`; g.textAlign='center'; g.fillStyle='#fff';
   g.font=F(800,64); g.fillText('PARREIRA FIT', W/2, 170);
   // avatar
-  const cx=W/2, cy=520, r=190; g.save(); g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fillStyle='rgba(255,255,255,.25)'; g.fill(); g.clip();
+  const cx=W/2, cy=520, r=190;
+  if(!p.foto && p.avatar==='corpo'){
+    g.fillStyle='rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx,cy,r+40,0,Math.PI*2); g.fill();
+    const s = avatarSVG(p, medidasAtuais(p), {feliz:true, cor:lookAvatar(p).roupa||cor('--p')}).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="500" ');
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); await new Promise(ok=>{ im.onload=ok; im.onerror=ok; });
+    g.drawImage(im, cx-144, 275, 288, 514);
+  } else { g.save(); g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fillStyle='rgba(255,255,255,.25)'; g.fill(); g.clip();
   if(p.foto){ const im=new Image(); im.src=p.foto; await new Promise(ok=>{ im.onload=ok; im.onerror=ok; }); g.drawImage(im, cx-r, cy-r, r*2, r*2); }
   else { g.fillStyle='#fff'; g.font=F(400,190); g.textBaseline='middle'; g.fillText(p.avatar || iniciais(p.nome), cx, cy+10); g.textBaseline='alphabetic'; }
-  g.restore(); g.lineWidth=12; g.strokeStyle='#fff'; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
+  g.restore(); g.lineWidth=12; g.strokeStyle='#fff'; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke(); }
+  g.fillStyle='#fff';
   g.font=F(800,92); g.fillText(p.apelido || p.nome.split(' ')[0], W/2, 860);
   g.font=F(600,58); g.fillText(`${nv.emoji} ${nv.titulo} · Nível ${nv.n}`, W/2, 950);
   // barra de XP
@@ -1832,6 +1963,7 @@ function telaAlunaTreinador(){
   </div>
   ${cardAvatar(p)}
   ${cardComposicao(p,true)}
+  ${cardFotos(p,true)}
   ${cardRoupa(p)}
   ${blocoProgresso(p,true)}
   <h2>Ajustes do treinador</h2>
@@ -1853,7 +1985,7 @@ function telaAlunaTreinador(){
     <button class="btn danger full" style="margin-top:8px" onclick="excluirAluna()">Excluir aluna</button>
   </div>`;
 }
-pos.aluna = () => { desenharGraficos(perfilAtivo()); prevProtTreinador(); };
+pos.aluna = () => { desenharGraficos(perfilAtivo()); prevProtTreinador(); iniciarComparador(); };
 function prevProtTreinador(){
   const el=$('#t_pprev'); if(!el) return; const p=perfilAtivo(), peso=metas(p).peso, d=faixaProt({objetivo:p.objetivo});
   const a=num($('#t_pmin').value)||d.min, b=num($('#t_pmax').value)||d.max;
@@ -1919,7 +2051,7 @@ function carregarExemplo(ficarTreinador){
   }
   if(ficarTreinador || mem.modo==='treinador'){ mem.modo='treinador'; S.tab='painel'; }
   else { mem.modo='aluna'; mem.ativo='ex_ana'; S.tab='inicio'; }
-  memSave(); toast('Dados de exemplo carregados'); render();
+  memSave(); toast('Dados de exemplo carregados'); render(); fotosExemplo().then(()=>{ S.fotos={}; }).catch(()=>{});
 }
 
 /* ---------------- start ---------------- */
