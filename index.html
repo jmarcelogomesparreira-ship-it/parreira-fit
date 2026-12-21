@@ -1350,10 +1350,10 @@ async function analisarFoto(inp){
   const f = inp.files[0]; if(!f) return; inp.value = '';
   const box = $('#c_ia');
   let foto;
-  try { foto = await reduzirImagem(f, 1024, .8); } catch(e){ toast('Não consegui abrir a foto'); return; }
+  try { foto = await reduzirImagem(f, 800, .72); } catch(e){ toast('Não consegui abrir a foto'); return; }
   box.innerHTML = `<div class="iacard"><img src="${foto}" alt=""><div class="iaload"><div class="spin"></div><b>Analisando o prato…</b><span class="small muted">leva uns 5 segundos</span></div></div>`;
   try {
-    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 30000);
+    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 45000);
     const r = await fetch(urlIA(), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagem:foto, obs:$('#c_obs')?.value||''}), signal:ctl.signal});
     clearTimeout(t);
     const d = await r.json().catch(()=>({}));

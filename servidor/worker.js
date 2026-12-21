@@ -3,6 +3,22 @@
 // Se o Gemini falhar ou bater o limite, tenta a IA de visão da própria Cloudflare.
 
 const MODELOS_GEMINI = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+const TEMPO_GEMINI = 15000, TEMPO_CF = 12000;
+let modelosDaConta = null;   // nomes que a chave realmente tem (descobertos 1x por instância)
+
+async function listarModelos(env) {
+  if (modelosDaConta) return modelosDaConta;
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': env.GEMINI_KEY }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const nomes = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
+    const lite = nomes.filter(n => /flash-lite/.test(n) && !/preview|exp|tts|image|audio|live/.test(n))
+      .sort((a, b) => parseFloat(b.match(/(\d+(?:\.\d+)?)/)?.[1] || 0) - parseFloat(a.match(/(\d+(?:\.\d+)?)/)?.[1] || 0));
+    modelosDaConta = { todos: nomes, lite };
+    return modelosDaConta;
+  } catch (e) { return null; }
+}
 const MODELO_CF = '@cf/meta/llama-3.2-11b-vision-instruct';
 const MAX_BYTES = 1_500_000;
 
@@ -52,23 +68,28 @@ function limpar(r) {
 async function perguntarGemini(env, b64, mime, obs) {
   let ultimoErro = 'sem chave';
   if (!env.GEMINI_KEY) throw new Error(ultimoErro);
-  const modelos = env.GEMINI_MODELO ? [env.GEMINI_MODELO, ...MODELOS_GEMINI] : MODELOS_GEMINI;
+  const conta = await listarModelos(env);
+  let modelos = [...(conta?.lite || []).slice(0, 2), ...MODELOS_GEMINI];
+  if (conta?.todos?.length) modelos = modelos.filter(m => conta.todos.includes(m));
+  if (env.GEMINI_MODELO) modelos.unshift(env.GEMINI_MODELO);
+  modelos = [...new Set(modelos)].slice(0, 3);
+  if (!modelos.length) modelos = MODELOS_GEMINI;
   for (const m of modelos) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, signal: AbortSignal.timeout(TEMPO_GEMINI),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: INSTRUCAO }] },
         contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: obs ? `Observação do usuário: ${obs}` : 'Analise o prato.' }] }],
-        generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: ESQUEMA }
+        generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: ESQUEMA, maxOutputTokens: 800 }
       })
-    });
+    }).catch(e => ({ ok: false, status: e.name === 'TimeoutError' ? 'tempo esgotado' : 'falha de rede' }));
     if (r.ok) {
       const d = await r.json();
       const txt = d?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
       try { return { ...limpar(JSON.parse(txt)), fonte: m }; } catch (e) { ultimoErro = 'resposta inválida'; continue; }
     }
     ultimoErro = `${m}: HTTP ${r.status}`;
-    if (![404, 429, 500, 503].includes(r.status)) break;   // chave errada etc.: não adianta tentar outro
+    if (![404, 429, 500, 503, 'tempo esgotado', 'falha de rede'].includes(r.status)) break;   // chave errada etc.: não adianta tentar outro
   }
   throw new Error(ultimoErro);
 }
@@ -78,7 +99,8 @@ async function perguntarCloudflare(env, bytes, obs) {
   const pedido = { image: [...bytes], max_tokens: 400,
     prompt: INSTRUCAO + (obs ? `\nObservação do usuário: ${obs}` : '') + '\nResponda só o JSON.' };
   let r;
-  try { r = await env.AI.run(MODELO_CF, pedido); }
+  const comTempo = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Cloudflare: tempo esgotado')), TEMPO_CF))]);
+  try { r = await comTempo(env.AI.run(MODELO_CF, pedido)); }
   catch (e) {
     if (/agree/i.test(String(e))) { await env.AI.run(MODELO_CF, { prompt: 'agree' }); r = await env.AI.run(MODELO_CF, pedido); }
     else throw e;
@@ -92,7 +114,18 @@ export default {
   async fetch(req, env) {
     const { permitido, headers } = cors(req.headers.get('Origin') || '', env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    if (req.method === 'GET') return json({ ok: true, servico: 'Parreira Fit IA', gemini: !!env.GEMINI_KEY, cloudflare: !!env.AI }, 200, headers);
+    if (req.method === 'GET') {
+      const url = new URL(req.url);
+      if (url.searchParams.has('diag') && env.GEMINI_KEY) {   // diagnóstico: quais modelos a chave tem e se responde (não mostra a chave)
+        const conta = await listarModelos(env), m = conta?.lite?.[0] || MODELOS_GEMINI[0], t0 = Date.now();
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(TEMPO_GEMINI),
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: 'Responda só: ok' }] }] }) })
+          .catch(e => ({ ok: false, status: String(e.name), text: async () => '' }));
+        const corpo = r.ok ? '' : (await r.text()).slice(0, 300);
+        return json({ ok: true, chaveListaModelos: !!conta, flashLite: conta?.lite || [], teste: { modelo: m, status: r.status, ms: Date.now() - t0, erro: corpo } }, 200, headers);
+      }
+      return json({ ok: true, servico: 'Parreira Fit IA', versao: 2, gemini: !!env.GEMINI_KEY, cloudflare: !!env.AI }, 200, headers);
+    }
     if (req.method !== 'POST') return json({ erro: 'use POST' }, 405, headers);
     if (!permitido) return json({ erro: 'origem não autorizada' }, 403, headers);
     let corpo;
