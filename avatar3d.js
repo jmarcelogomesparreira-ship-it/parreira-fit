@@ -6,8 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 // circunferências do modelo (cm) e quanto cada shape key muda cada medida (gerado por ferramentas/avatar3d-construir.py)
-const MED = {"F":{"base":{"cintura":67.46,"quadril":106.13,"busto":86,"braco":27.59,"coxa":61.56,"pescoco":34.24},"keys":{"gordura":{"cintura":26.98,"quadril":40.38,"busto":20.21,"braco":22.29,"coxa":37.39},"cintura":{"cintura":19.3},"quadril":{"quadril":19.95,"coxa":9.55},"busto":{"busto":7},"braco":{"braco":14.86},"coxa":{"quadril":11.21,"coxa":15.45}},"niveis":{"cintura":1.1094,"quadril":0.9018,"busto":1.2606,"coxa":0.8241,"pescoco":1.5149,"braco_x":0.2718,"braco_z":1.4181,"altura":1.7666}},
-             "M":{"base":{"cintura":82.75,"quadril":96.07,"busto":100.64,"braco":42.5,"coxa":61.29,"pescoco":40},"keys":{"gordura":{"cintura":30.97,"quadril":40.88,"busto":16.96,"braco":21.27,"coxa":36.07},"cintura":{"cintura":22.04},"quadril":{"quadril":19.6,"coxa":10.72},"busto":{"busto":10.96},"braco":{"braco":13.72},"coxa":{"quadril":11.6,"coxa":15.28}},"niveis":{"cintura":1.092,"quadril":0.9191,"busto":1.2809,"coxa":0.8512,"pescoco":1.5505,"braco_x":0.3375,"braco_z":1.4555,"altura":1.8101}}};
+const MED = {"F":{"base":{"cintura":67.46,"quadril":106.13,"busto":86,"braco":27.59,"coxa":61.56,"pescoco":34.24},"keys":{"liso":{},"gordura":{"cintura":9.88,"quadril":15.9,"busto":8.03,"braco":6.54,"coxa":15.93,"pescoco":7.09},"barriga":{"cintura":12.32},"pneu":{"cintura":14.79},"cintura":{"cintura":19.3,"busto":0.8},"quadril":{"quadril":19.95,"coxa":9.55},"busto":{"busto":5.56},"braco":{"braco":14.86},"coxa":{"quadril":11.21,"coxa":15.45}},"niveis":{"cintura":1.1094,"quadril":0.9018,"busto":1.2606,"coxa":0.8241,"pescoco":1.5149,"braco_x":0.2718,"braco_z":1.4181,"altura":1.7666}},"M":{"base":{"cintura":82.75,"quadril":96.07,"busto":100.64,"braco":42.5,"coxa":61.29,"pescoco":40},"keys":{"liso":{"braco":-1.22},"gordura":{"cintura":10.17,"quadril":12.9,"busto":8.09,"braco":6.34,"coxa":11.97,"pescoco":6.28},"barriga":{"cintura":12.8,"quadril":2.06},"pneu":{"cintura":19.72},"cintura":{"cintura":22.04},"quadril":{"quadril":19.6,"coxa":10.72},"busto":{"busto":10.96},"braco":{"braco":13.72},"coxa":{"quadril":11.6,"coxa":15.28}},"niveis":{"cintura":1.092,"quadril":0.9191,"busto":1.2809,"coxa":0.8512,"pescoco":1.5505,"braco_x":0.3375,"braco_z":1.4555,"altura":1.8101}}};
 const BASE = (document.currentScript?.src || import.meta.url).replace(/[^/]*$/, '');
 const cl = (v,a,b) => Math.max(a, Math.min(b, v));
 
@@ -38,7 +37,10 @@ export function influencias(sexo, md){
   const atual = k => T.base[k] + g*(K.gordura[k]||0);
   const resolve = (key, alvo) => { if(alvo==null || !isFinite(alvo)) return 0; return cl((alvo - atual(key) - extra[key]) / K[key][key], -1, 1.6); };
   const extra = {cintura:0, quadril:0, busto:0, braco:0, coxa:0};
-  inf.cintura = resolve('cintura', md.c);
+  // cintura: quando aumenta, vai pra barriga e pneuzinho (é onde mais engorda); quando diminui, afina por igual
+  const falta = (md.c ?? atual('cintura')) - atual('cintura');
+  if(falta > 0){ const u = (K.barriga.cintura||0) + 0.8*(K.pneu.cintura||0), x = cl(falta/u, 0, 1.7); inf.barriga = x; inf.pneu = 0.8*x; inf.cintura = 0; }
+  else { inf.barriga = 0; inf.pneu = 0; inf.cintura = cl(falta/K.cintura.cintura, -1, 0); }
   inf.quadril = resolve('quadril', md.q); extra.coxa += inf.quadril*(K.quadril.coxa||0);
   inf.busto = resolve('busto', md.b);
   inf.braco = resolve('braco', md.braco ?? (T.base.braco*0 + (sexo==='M'?30:27) + (md.imc-22)*0.9 + (md.musc||0)*4));
@@ -209,7 +211,7 @@ export async function foto(cfg, w=600, h=1000, rosto=false){
   const v = new Vista(el); await v.pronto;
   v.mixer.update(1.2);
   if(rosto){ const nv = MED[cfg.sexo==='M'?'M':'F'].niveis, esc = v.obj.scale.x, y = (nv.altura-0.13)*esc; v.cam.position.set(0, y+0.02, 1.25); v.cam.lookAt(0, y, 0); v.cam.fov = 22; }
-  v.ang = rosto ? 0.15 : 0.25; v.obj.rotation.y = v.ang;
+  v.ang = cfg.ang ?? (rosto ? 0.15 : 0.25); v.obj.rotation.y = v.ang;
   v.cam.aspect = w/h; v.cam.updateProjectionMatrix();
   renderer.setSize(w, h, false); renderer.render(v.scene, v.cam);
   return renderer.domElement.toDataURL('image/png');

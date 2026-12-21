@@ -79,26 +79,33 @@ def construir(sexo):
     def wt(v, nomes): return min(1.0, peso_grupos(body, v, nomes))
     def tronco_ok(co): return abs(co.x) < xSh+0.02 and co.z < zNeck
     # ---- máscaras por região
-    M = {k: [0.0]*len(base) for k in ['gordura','cintura','quadril','busto','braco','coxa']}
+    M = {k: [0.0]*len(base) for k in ['gordura','barriga','pneu','cintura','quadril','busto','braco','coxa']}
+    D = {}   # direção extra (barriga vai pra frente e um pouco pra baixo)
     for i,v in enumerate(me.vertices):
         co, n = base[i], nrm[i]
         frente = max(0.0, -n.y); tras = max(0.0, n.y)
         wT = wt(v, torso); wTh = wt(v, {'thigh_l','thigh_r'}); wUA = wt(v, {'upperarm_l','upperarm_r'})
         wN = wt(v, {'neck_01'}); wCl = wt(v, {'clavicle_l','clavicle_r'})
+        lado = abs(n.x)
+        # gordura geral: leve no corpo todo (rosto/pescoço, braços, coxas, quadril, peito)
         g = 0.0
-        g += wT * gauss(co.z, zWaist-0.03, 0.13) * (0.55 + 0.9*frente + 0.2*tras)   # barriga / pneuzinho
-        g += (wT+wTh) * gauss(co.z, zHip-0.03, 0.10) * (0.6 + 0.5*tras)              # quadril / bumbum
-        g += wTh * (0.55 + 0.45*gauss(co.z, zCoxa, 0.12))                             # coxas
-        g += wUA * 0.65 + wCl*0.25                                                    # braços
-        g += wT * gauss(co.z, zBust, 0.09) * (0.35 + (0.45*frente if sexo=='F' else 0.25*frente)) # peito/costas
-        g += wN * 0.35 * gauss(co.z, zNeck+0.02, 0.05)                                # papada
-        M['gordura'][i] = min(1.2, g)
+        g += wT * gauss(co.z, zWaist-0.02, 0.14) * 0.45
+        g += (wT+wTh) * gauss(co.z, zHip-0.03, 0.10) * (0.35 + (0.35 if sexo=='F' else 0.1)*tras)
+        g += wTh * (0.22 + (0.25 if sexo=='F' else 0.08)*gauss(co.z, zCoxa, 0.12))
+        g += wUA * 0.3 + wCl*0.15
+        g += wT * gauss(co.z, zBust, 0.09) * 0.3
+        g += wN * 0.5 * gauss(co.z, zNeck+0.02, 0.05)
+        M['gordura'][i] = min(1.0, g)
+        # barriga: frente, abaixo do umbigo pesa mais
+        M['barriga'][i] = (wT + 0.6*wTh*gauss(co.z, zPel, 0.05)) * gauss(co.z, zWaist-0.05, 0.085) * (frente**1.3) * (1.0 if abs(co.x) < 0.16 else 0.5)
+        # pneuzinho: laterais e lombar na altura da cintura
+        M['pneu'][i] = wT * gauss(co.z, zWaist-0.02, 0.055) * (0.25 + 0.9*lado + 0.45*tras) * (1 - 0.6*frente)
         M['cintura'][i] = wT * gauss(co.z, zWaist, 0.075) * (0.85 + 0.35*frente)
         M['quadril'][i] = (wT+wTh) * gauss(co.z, zHip, 0.075) * (0.8 + 0.5*tras)
         M['busto'][i]   = wT * gauss(co.z, zBust, 0.06) * (frente**1.2 if sexo=='F' else 0.3+0.7*frente) * (1.0 if abs(co.x)<xSh else 0.3)
         M['braco'][i]   = wUA * gauss(co.x if co.x>0 else -co.x, xArm, 0.12)
         M['coxa'][i]    = wTh * gauss(co.z, zCoxa, 0.13)
-    AMP = {'gordura':0.055, 'cintura':0.04, 'quadril':0.04, 'busto':0.035, 'braco':0.025, 'coxa':0.03}
+    AMP = {'gordura':0.035, 'barriga':0.10, 'pneu':0.045, 'cintura':0.04, 'quadril':0.04, 'busto':0.035, 'braco':0.025, 'coxa':0.03}
     # suaviza as máscaras pelos vizinhos (2 passadas)
     viz = [[] for _ in base]
     for e in me.edges: a,b = e.vertices; viz[a].append(b); viz[b].append(a)
@@ -124,7 +131,10 @@ def construir(sexo):
     for i in range(len(base)): sk.data[i].co = liso[i]
     for k in M:
         sk = body.shape_key_add(name=k)
-        for i in range(len(base)): sk.data[i].co = base[i] + nrm[i]*AMP[k]*M[k][i]
+        for i in range(len(base)):
+            d = nrm[i]*AMP[k]*M[k][i]
+            if k=='barriga': d = d*0.55 + Vector((0, -1, -0.25))*AMP[k]*M[k][i]*0.6
+            sk.data[i].co = base[i] + d
     # ---- circunferências do modelo (cm) e quanto cada key muda
     def mede(coords):
         return {
@@ -205,7 +215,7 @@ def construir(sexo):
     # ---- cabelos do pacote, presos no esqueleto do corpo
     hs = importar(f'{IN}/Hairs.glb')
     harm = [o for o in hs if o.type=='ARMATURE'][0]
-    quer = {'F':['Hair_Long','Hair_Buns','Hair_BuzzedFemale','Hair_SimpleParted'], 'M':['Hair_Buzzed','Hair_SimpleParted','Hair_Beard','Hair_Long']}[sexo]
+    quer = {'F':['Hair_Long','Hair_Buns','Hair_BuzzedFemale','Hair_SimpleParted'], 'M':['Hair_Buzzed','Hair_SimpleParted','Hair_Beard']}[sexo]
     for o in hs:
         if o.type!='MESH': continue
         if o.name not in quer: bpy.data.objects.remove(o); continue

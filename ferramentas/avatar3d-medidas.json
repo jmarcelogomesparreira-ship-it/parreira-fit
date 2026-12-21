@@ -1,0 +1,190 @@
+{
+ "F": {
+  "base": {
+   "cintura": 67.46,
+   "quadril": 106.13,
+   "busto": 79.69,
+   "braco": 27.59,
+   "coxa": 61.56,
+   "pescoco": 34.24
+  },
+  "keys": {
+   "liso": {
+    "cintura": -0.19,
+    "quadril": -0.27,
+    "busto": -0.06,
+    "braco": -0.04,
+    "coxa": 0.24,
+    "pescoco": 0.02
+   },
+   "gordura": {
+    "cintura": 9.88,
+    "quadril": 15.9,
+    "busto": 8.03,
+    "braco": 6.54,
+    "coxa": 15.93,
+    "pescoco": 7.09
+   },
+   "barriga": {
+    "cintura": 12.32,
+    "quadril": 0.37,
+    "busto": 0.13,
+    "braco": 0.0,
+    "coxa": 0.03,
+    "pescoco": 0.0
+   },
+   "pneu": {
+    "cintura": 14.79,
+    "quadril": 0.01,
+    "busto": 0.03,
+    "braco": 0.0,
+    "coxa": 0.0,
+    "pescoco": 0.0
+   },
+   "cintura": {
+    "cintura": 19.3,
+    "quadril": 0.03,
+    "busto": 0.8,
+    "braco": 0.0,
+    "coxa": 0.0,
+    "pescoco": 0.0
+   },
+   "quadril": {
+    "cintura": 0.04,
+    "quadril": 19.95,
+    "busto": 0.0,
+    "braco": 0.0,
+    "coxa": 9.55,
+    "pescoco": 0.0
+   },
+   "busto": {
+    "cintura": 0.06,
+    "quadril": 0.0,
+    "busto": 5.56,
+    "braco": 0.0,
+    "coxa": 0.0,
+    "pescoco": 0.0
+   },
+   "braco": {
+    "cintura": 0.0,
+    "quadril": 0.0,
+    "busto": 0.0,
+    "braco": 14.86,
+    "coxa": 0.0,
+    "pescoco": 0.0
+   },
+   "coxa": {
+    "cintura": 0.0,
+    "quadril": 11.21,
+    "busto": 0.0,
+    "braco": 0.0,
+    "coxa": 15.45,
+    "pescoco": 0.0
+   }
+  },
+  "niveis": {
+   "cintura": 1.1093999743461609,
+   "quadril": 0.9017998886108398,
+   "busto": 1.2605999422073364,
+   "coxa": 0.8240998435020447,
+   "pescoco": 1.5148999977111817,
+   "braco_x": 0.2717500105500221,
+   "braco_z": 1.4180997610092163,
+   "altura": 1.7666435241699219
+  }
+ },
+ "M": {
+  "base": {
+   "cintura": 82.75,
+   "quadril": 96.07,
+   "busto": 100.64,
+   "braco": 42.5,
+   "coxa": 61.29,
+   "pescoco": 58.72
+  },
+  "keys": {
+   "liso": {
+    "cintura": 0.03,
+    "quadril": -0.26,
+    "busto": 0.22,
+    "braco": -1.22,
+    "coxa": -0.12,
+    "pescoco": 0.22
+   },
+   "gordura": {
+    "cintura": 10.17,
+    "quadril": 12.9,
+    "busto": 8.09,
+    "braco": 6.34,
+    "coxa": 11.97,
+    "pescoco": 6.28
+   },
+   "barriga": {
+    "cintura": 12.8,
+    "quadril": 2.06,
+    "busto": 0.02,
+    "braco": 0.0,
+    "coxa": 0.16,
+    "pescoco": 0.0
+   },
+   "pneu": {
+    "cintura": 19.72,
+    "quadril": 0.16,
+    "busto": 0.0,
+    "braco": 0.0,
+    "coxa": 0.0,
+    "pescoco": 0.0
+   },
+   "cintura": {
+    "cintura": 22.04,
+    "quadril": 0.22,
+    "busto": 0.14,
+    "braco": 0.0,
+    "coxa": 0.01,
+    "pescoco": 0.0
+   },
+   "quadril": {
+    "cintura": 0.29,
+    "quadril": 19.6,
+    "busto": 0.0,
+    "braco": 0.0,
+    "coxa": 10.72,
+    "pescoco": 0.0
+   },
+   "busto": {
+    "cintura": 0.01,
+    "quadril": 0.0,
+    "busto": 10.96,
+    "braco": 0.0,
+    "coxa": 0.0,
+    "pescoco": 0.0
+   },
+   "braco": {
+    "cintura": 0.0,
+    "quadril": 0.0,
+    "busto": 0.0,
+    "braco": 13.72,
+    "coxa": 0.0,
+    "pescoco": 0.01
+   },
+   "coxa": {
+    "cintura": 0.04,
+    "quadril": 11.6,
+    "busto": 0.0,
+    "braco": 0.0,
+    "coxa": 15.28,
+    "pescoco": 0.0
+   }
+  },
+  "niveis": {
+   "cintura": 1.0920000267028809,
+   "quadril": 0.9190999579429626,
+   "busto": 1.280900092124939,
+   "coxa": 0.8511999297142029,
+   "pescoco": 1.5504999446868897,
+   "braco_x": 0.3375116214156151,
+   "braco_z": 1.4555000066757202,
+   "altura": 1.8100768327713013
+  }
+ }
+}

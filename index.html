@@ -753,7 +753,7 @@ function ritmoKgSemana(p){
 
 const PELES = ['#f9d7bd','#eebc94','#c98d62','#8d5a3b'];
 const CABELOS = ['#2b1d14','#6b3f22','#c48a3f','#e9c46a','#b4385a'];
-const ESTILOS = {F:[['rabo','Longo'],['coque','Coque'],['curto','Curto'],['raspado','Raspado']], M:[['curto','Social'],['raspado','Raspado'],['longo','Longo']]};
+const ESTILOS = {F:[['rabo','Longo'],['coque','Coque'],['curto','Curto'],['raspado','Raspado']], M:[['curto','Social'],['raspado','Raspado']]};
 function lookAvatar(p){ const l = p.look||{}; return {pele:l.pele||PELES[1], cabelo:l.cabelo||CABELOS[0], estilo:l.estilo||(p.sexo==='M'?'curto':'rabo'), roupa:l.roupa||null, barba:!!l.barba}; }
 
 // caminho suave (Catmull-Rom → Bézier) por uma lista de pontos, fechado
