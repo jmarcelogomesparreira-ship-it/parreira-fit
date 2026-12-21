@@ -229,6 +229,13 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 @keyframes surge{from{opacity:0;transform:translateY(6px)}}
 .maquina{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--soft)}.maquina input{width:100%;accent-color:var(--p);margin-top:6px}
 .avtag.tempo{background:linear-gradient(135deg,#7c5cff,#ff5577);color:#fff}
+.btn.big{padding:16px;font-size:1.05rem}
+details.manual{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}details.manual summary{cursor:pointer;font-weight:600;font-size:.9rem}
+details.manual .box{margin-top:10px}
+.iacard{display:flex;gap:12px;margin-top:12px;background:var(--soft);border-radius:16px;padding:10px;align-items:center}
+.iacard img{width:88px;height:88px;object-fit:cover;border-radius:12px;flex-shrink:0}
+.iaload,.iares{display:flex;flex-direction:column;gap:3px;min-width:0}.iamac{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--p);animation:gira .8s linear infinite}
 .note{font-size:.75rem;color:var(--muted);margin-top:18px;text-align:center}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
 .daynav button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
@@ -246,6 +253,7 @@ th{color:var(--muted);font-weight:600;font-size:.74rem}
 <div class="toast" id="toast"></div>
 
 <script src="midia.js"></script>
+<script src="config.js"></script>
 <script>
 /* =====================================================================
    PARREIRA FIT — MVP
@@ -1305,17 +1313,23 @@ function recentes(p){
 }
 function modalComida(){
   const p = perfilAtivo(); const rec = recentes(p); S.rec = rec;
+  const ia = urlIA();
   abrirModal(`<h2 style="margin-top:0">📸 Registrar refeição</h2>
-  <div class="box" style="margin-top:0"><b>1.</b> Tire a foto do prato.<br><b>2.</b> Copie o comando abaixo e mande <b>junto com a foto</b> para uma IA (ChatGPT, Claude ou Gemini).<br><b>3.</b> Copie a resposta da IA e cole aqui embaixo.</div>
-  <button class="btn full" style="margin-top:12px" onclick="copiarPrompt()">📋 Copiar comando para a IA</button>
+  ${ia ? `<input type="file" id="c_foto" accept="image/*" capture="environment" style="display:none" onchange="analisarFoto(this)">
+  <div id="c_iabox"><button class="btn full big" onclick="$('#c_foto').click()">📷 Tirar foto do prato</button>
+  <input id="c_obs" placeholder="Algo que a foto não mostra? Ex.: comi metade, usei azeite" style="margin-top:8px">
+  <p class="small muted" style="margin-top:6px">A IA olha a foto e já preenche calorias e macros. Você confere e salva. A foto vai para a IA do Google só para essa análise; não fotografe pessoas nem documentos.</p></div>
+  <div id="c_ia"></div>` : ''}
+  <details class="manual" ${ia?'':'open'}><summary>${ia?'Sem internet ou IA fora do ar? Modo manual':'Como registrar com IA'}</summary>
+  <div class="box"><b>1.</b> Tire a foto do prato.<br><b>2.</b> Copie o comando abaixo e mande <b>junto com a foto</b> para uma IA (ChatGPT, Claude ou Gemini).<br><b>3.</b> Copie a resposta da IA e cole aqui embaixo.</div>
+  <button class="btn ghost full" style="margin-top:12px" onclick="copiarPrompt()">📋 Copiar comando para a IA</button>
   <div class="row" style="gap:6px;margin-top:8px">
     <a class="btn line sm" style="flex:1;text-align:center;text-decoration:none" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
     <a class="btn line sm" style="flex:1;text-align:center;text-decoration:none" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
     <a class="btn line sm" style="flex:1;text-align:center;text-decoration:none" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a></div>
-  <p class="small muted" style="margin-top:6px">Dica: escreva junto o que a foto não mostra, tipo "usei 1 colher de azeite" ou "comi só metade".</p>
   <label>Cole aqui a resposta da IA</label>
   <textarea id="c_cola" rows="4" placeholder="REFEICAO: Arroz, feijão e frango&#10;KCAL: 620&#10;CARBO: 70&#10;PROTEINA: 45&#10;GORDURA: 15" oninput="lerResposta(this.value)"></textarea>
-  <div id="c_ok" class="small" style="margin-top:6px"></div>
+  <div id="c_ok" class="small" style="margin-top:6px"></div></details>
   ${rec.length?`<label>Ou repita uma refeição recente</label><div class="row wrap" style="gap:6px">${rec.map((r,i)=>`<button class="chip" onclick="usarRecente(${i})">${esc(r.n)} · ${r.k}</button>`).join('')}</div>`:''}
   <h3 style="margin-top:16px">Confira e salve</h3>
   <div class="grid2"><div><label>Refeição</label><select id="c_t">${TIPOS_REF.map(t=>`<option ${t===tipoPorHora()?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -1328,6 +1342,45 @@ function modalComida(){
   <button class="btn full" style="margin-top:16px" onclick="salvarRefeicao()">Salvar refeição</button>
   <button class="btn line full" style="margin-top:8px" onclick="fecharModal()">Fechar</button>`);
 }
+
+/* ---------- IA de refeições dentro do app (servidor/worker.js na Cloudflare) ---------- */
+function urlIA(){ return (mem.iaUrl || (window.CONFIG && CONFIG.iaUrl) || '').trim(); }
+async function analisarFoto(inp){
+  const f = inp.files[0]; if(!f) return; inp.value = '';
+  const box = $('#c_ia');
+  let foto;
+  try { foto = await reduzirImagem(f, 1024, .8); } catch(e){ toast('Não consegui abrir a foto'); return; }
+  box.innerHTML = `<div class="iacard"><img src="${foto}" alt=""><div class="iaload"><div class="spin"></div><b>Analisando o prato…</b><span class="small muted">leva uns 5 segundos</span></div></div>`;
+  try {
+    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 30000);
+    const r = await fetch(urlIA(), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagem:foto, obs:$('#c_obs')?.value||''}), signal:ctl.signal});
+    clearTimeout(t);
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.erro || ('HTTP '+r.status));
+    if(d.comida === false){ box.innerHTML = `<div class="iacard"><img src="${foto}" alt=""><div class="iares"><b>🤔 Não parece comida.</b><span class="small muted">Tente outra foto, com o prato inteiro aparecendo.</span></div></div>`; return; }
+    $('#c_n').value = d.refeicao; $('#c_k').value = d.kcal; $('#c_c').value = d.carbo; $('#c_p').value = d.proteina; $('#c_g').value = d.gordura;
+    const conf = {alta:['ok','confiança alta'], media:['warn','confiança média'], baixa:['bad','confiança baixa: confira os números']}[d.confianca] || ['','' ];
+    box.innerHTML = `<div class="iacard"><img src="${foto}" alt=""><div class="iares">
+      <b>${esc(d.refeicao)}</b><div class="iamac"><span><b>${d.kcal}</b> kcal</span><span style="color:var(--mc)"><b>${d.carbo}</b>g C</span><span style="color:var(--mp)"><b>${d.proteina}</b>g P</span><span style="color:var(--mg)"><b>${d.gordura}</b>g G</span></div>
+      ${d.itens?.length?`<div class="small muted">${d.itens.map(i=>`${esc(i.nome)} ${i.gramas?'('+i.gramas+' g)':''}`).join(' · ')}</div>`:''}
+      <span class="tag ${conf[0]}" style="margin-top:4px">${conf[1]}</span>${d.dica?`<div class="small" style="margin-top:4px">💡 ${esc(d.dica)}</div>`:''}</div></div>
+      <p class="small muted" style="margin-top:6px">Os números foram preenchidos embaixo. Ajuste se precisar e toque em <b>Salvar refeição</b>.</p>`;
+    $('#c_iabox').style.display = 'none';
+    setTimeout(()=>$('#c_k')?.scrollIntoView({behavior:'smooth', block:'center'}), 200);
+  } catch(e){
+    box.innerHTML = `<div class="iacard"><img src="${foto}" alt=""><div class="iares"><b>😕 A IA não respondeu agora.</b><span class="small muted">${esc(e.name==='AbortError'?'Demorou demais':String(e.message||e))}. Tente de novo ou use o modo manual abaixo.</span></div></div>`;
+    document.querySelector('details.manual')?.setAttribute('open','');
+  }
+}
+async function testarIA(){
+  const u = ($('#cfg_ia')?.value || urlIA()).trim(); const el = $('#cfg_iast');
+  if(!u){ el.innerHTML = 'Sem endereço: o app usa só o modo manual.'; return; }
+  el.innerHTML = 'Testando…';
+  try { const d = await (await fetch(u)).json(); el.innerHTML = d.ok ? `<span style="color:var(--ok)">✓ IA no ar</span> · Gemini ${d.gemini?'✓':'✗ (falta a chave)'} · reserva Cloudflare ${d.cloudflare?'✓':'✗'}` : 'Respondeu, mas não é o servidor do app.'; }
+  catch(e){ el.innerHTML = '<span style="color:var(--bad)">✗ Não consegui falar com esse endereço.</span>'; }
+}
+function salvarIA(){ mem.iaUrl = ($('#cfg_ia').value||'').trim(); memSave(); toast(mem.iaUrl ? 'Endereço da IA salvo neste celular' : 'Usando o endereço padrão do app'); testarIA(); }
+
 async function copiarPrompt(){
   try { await navigator.clipboard.writeText(PROMPT_IA); toast('Comando copiado! Agora cole na IA junto com a foto'); }
   catch(e){ const t=document.createElement('textarea'); t.value=PROMPT_IA; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); toast('Comando copiado!'); }catch(_){ toast('Não deu para copiar automático'); } t.remove(); }
@@ -2140,6 +2193,11 @@ function abrirComoAluna(){ mem.modo='aluna'; S.tab='inicio'; memSave(); render()
 function excluirAluna(){ const p=perfilAtivo(); if(!confirm(`Excluir ${p.nome} e todos os registros dela? Não dá para desfazer.`)) return; DB.excluirPerfil(p.id); S.tab='painel'; render(); }
 function telaConfig(){
   return `${topo('Ajustes')}
+  <div class="card"><h3>🤖 IA das refeições</h3>
+    <p class="small muted" style="margin-top:4px">Endereço do servidorzinho na Cloudflare (servidor/PASSO-A-PASSO.md). ${window.CONFIG&&CONFIG.iaUrl?'Padrão do app: '+esc(CONFIG.iaUrl):'O app ainda não tem endereço padrão (config.js).'}</p>
+    <input id="cfg_ia" value="${esc(mem.iaUrl||'')}" placeholder="https://parreira-fit-ia.SEU-USUARIO.workers.dev" autocapitalize="off" style="margin-top:8px">
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" onclick="salvarIA()">Salvar</button><button class="btn ghost sm" onclick="testarIA()">Testar</button></div>
+    <div id="cfg_iast" class="small" style="margin-top:6px"></div></div>
   <div class="card"><h3>Aparência</h3><div class="seg" style="margin-top:10px"><button class="${mem.tema!=='neon'?'on':''}" onclick="mem.tema='claro';memSave();render()">☀️ Claro</button><button class="${mem.tema==='neon'?'on':''}" onclick="mem.tema='neon';memSave();render()">🌙 Neon</button></div></div>
   <div class="card"><h3>🎯 Desafio da semana</h3><p class="small muted" style="margin:4px 0 6px">Aparece para todas as alunas e vale +${XP.desafio} XP.</p>
     <div class="grid2"><div><label>Tipo</label><select id="d_tipo">${Object.entries(DESAFIO_TIPOS).map(([k,v])=>`<option value="${k}" ${desafioAtual().tipo===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>

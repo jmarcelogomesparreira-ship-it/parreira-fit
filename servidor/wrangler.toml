@@ -1,0 +1,12 @@
+name = "parreira-fit-ia"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+# sites que podem usar a IA (separe por vírgula)
+ORIGENS = "https://jmarcelogomesparreira-ship-it.github.io"
+# GEMINI_MODELO = "gemini-3.5-flash-lite"   # opcional: força um modelo
+# A chave do Gemini NÃO fica aqui: ela entra como "secret" (veja o PASSO-A-PASSO.md)

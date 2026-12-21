@@ -24,7 +24,8 @@ Faz parte da família Parreira: Parreira Restaurante, Parreira Gestão e Parreir
 - **Perfil**: nome, sexo, nascimento, altura, objetivo (perder, manter, ganhar) e nível de atividade.
 - **Metas diárias**: calorias pela fórmula de Mifflin-St Jeor (com piso de segurança), macros (gordura 25%, resto carboidrato) e água = 35 ml por kg. O treinador pode ajustar calorias e água.
 - **Proteína com faixa do treinador**: o treinador define a faixa em g/kg de cada aluna (ex.: 1,8–2,2 para ganhar massa; padrão por objetivo). A aluna só vê a barra: quanto comeu, % do mínimo, quanto falta (com equivalência em frango/ovo/whey) e a zona ideal entre o mínimo e o máximo.
-- **Refeição com foto + IA**: a pessoa copia o comando pronto, manda junto com a foto do prato para o ChatGPT, Claude ou Gemini e cola a resposta no app, que lê sozinho kcal, carboidrato, proteína e gordura. Também dá para repetir refeições recentes ou digitar.
+- **IA das refeições dentro do app**: tirou a foto, a IA (Gemini Flash-Lite, com reserva na Cloudflare Workers AI) devolve prato, itens, kcal e macros e já preenche o formulário. Funciona com um servidorzinho grátis na Cloudflare (`servidor/worker.js`, passo a passo em `servidor/PASSO-A-PASSO.md`); o endereço vai em `config.js`. Sem endereço, o app usa o modo manual.
+- **Refeição com foto + IA (modo manual)**: a pessoa copia o comando pronto, manda junto com a foto do prato para o ChatGPT, Claude ou Gemini e cola a resposta no app, que lê sozinho kcal, carboidrato, proteína e gordura. Também dá para repetir refeições recentes ou digitar.
 - **Relatório para a nutricionista**: 30 dias de refeições, macros, água e medidas, pronto para imprimir ou salvar em PDF.
 - **Diário**: copos de água, refeições do dia com macros, treino do dia.
 - **Roupa**: número e letra pela tabela média brasileira (cintura e quadril) e previsão do próximo número pelo ritmo das medidas (ou pelo plano de calorias, quando ainda há poucas medições).
